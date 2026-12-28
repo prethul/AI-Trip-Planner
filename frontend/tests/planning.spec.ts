@@ -54,6 +54,7 @@ for (const width of [390, 1440]) {
     await page.reload();
     await expect(page.locator(".coin-badge")).toHaveText("400");
     await expect(page.getByText("Hat", { exact: true })).toBeVisible();
+    await page.getByText("Export or save offline").click();
     await page.getByText("Save offline copy").click();
     await page.getByText("Offline copies", { exact: true }).click();
     await expect(page.getByText("□ Hat")).toBeVisible();

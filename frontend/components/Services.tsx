@@ -4,18 +4,10 @@ import { useQuery } from "@tanstack/react-query";
 import { all, get, dhaka, api, maps, useText, useUI } from "./core";
 import { Location } from "./Planner";
 import Offers from "./Offers";
-type Listing = {
-  id: string;
-  displayName: { text: string };
-  formattedAddress: string;
-  googleMapsUri: string;
-  websiteUri?: string;
-  rating?: number;
-  userRatingCount?: number;
-  nationalPhoneNumber?: string;
-  currentOpeningHours?: { openNow: boolean };
-  attributions?: { provider: string; providerUri: string }[];
-};
+import {Listing,ListingInfo,ListingModal} from './Listing'
+import {ServiceMap} from './ServiceMap'
+import {TrainFront,MapPin,Bus,Ship,Footprints,Car,Hotel,ArrowDown,SlidersHorizontal,X} from "lucide-react"
+import {useRef} from 'react'
 type Data = {
   retrieved_at: string;
   data: {
@@ -23,7 +15,7 @@ type Data = {
     routes?: {
       distanceMeters: number;
       duration: string;
-      warnings?: string[];
+      warnings?: string[];polyline?:{encodedPolyline?:string};
     }[];
   };
 };
@@ -53,6 +45,9 @@ export function Services({
     [rating, min] = useState(0),
     [compare, select] = useState<string[]>([]),
     [only, show] = useState(false);
+  const [selected,inspect]=useState<Listing>(),[index,routeIndex]=useState(0),[openOnly,toggle]=useState(false),[mode,pick]=useState("Bus")
+  const sheet=useRef<HTMLDialogElement>(null)
+  function choose(k:string){set(k);select([]);show(false);routeIndex(0);inspect(undefined)}
   const { data, isPending, error } = useQuery({
     queryKey: ["search", origin, dest, kind, radius],
     queryFn: () =>
@@ -85,10 +80,9 @@ export function Services({
   const booking = useUI((s) => s.booking);
   const rows =
     data?.data.places?.filter(
-      (x) => (x.rating || 0) >= rating && (!only || compare.includes(x.id)),
+      (x) => (!openOnly||x.currentOpeningHours?.openNow===true)&&(x.rating || 0) >= rating && (!only || compare.includes(x.id)),
     ) || [];
-  return (
-    <section className="panel stack">
+  const filters=<>
       <small>{t("Local guide", "স্থানীয় গাইড")}</small>
       <h2>
         {route
@@ -125,13 +119,14 @@ export function Services({
           origin
         />
       </details>
-      <div className="fields">
+      </>;
+ const filterControls=<><div className="fields">
         <label>
           {t("Type", "ধরন")}
           <select
             value={kind}
             onChange={(e) => {
-              filter(e.target.value);
+              routeIndex(0);filter(e.target.value);
               select([]);
               show(false);
             }}
@@ -185,6 +180,21 @@ export function Services({
           </>
         )}
       </div>
+      {!route&&<label className="flex gap-2"><input type="checkbox" checked={openOnly} onChange={e=>toggle(e.target.checked)}/>Open now</label>}</>
+  return (<div className="service-split"><section className="panel stack service-list">
+  {filters}
+  <div className="wide-filters">{filterControls}</div>
+  <button className="filter-button" onClick={()=>sheet.current?.showModal()}><SlidersHorizontal size={17}/>Filters</button>
+  <dialog ref={sheet} className="filter-sheet"><div className="stack"><div className="row"><h3>Filters</h3><button onClick={()=>sheet.current?.close()} aria-label="Close filters"><X/></button></div>{filterControls}<button className="btn" onClick={()=>sheet.current?.close()}>Show results</button></div></dialog>
+  {route&&<div className="journey-path">
+  <div className="chips">{["Bus","Train","Launch","Ferry","CNG","Rickshaw","Local boat"].map(k=><button key={k} className={mode===k?"on":""} onClick={()=>pick(k)}>{k}</button>)}</div>
+  <div><MapPin/>{o.name}</div><ArrowDown/>
+  <a href={maps(mode+" boarding point near "+o.name)}>Find departure point ↗</a><ArrowDown/>
+  <div>{mode==="Train"?<TrainFront/>:["Launch","Ferry","Local boat"].includes(mode)?<Ship/>:mode==="Bus"?<Bus/>:<Car/>}{mode} · confirm with operator</div><ArrowDown/>
+  <a href={maps(mode+" stop near "+d.name)}>Find arrival point ↗</a><ArrowDown/>
+  <div><Hotel/>{d.name} · <a href={"/hotels/"+dest}>Find a stay</a></div>
+  <p className="flex gap-2">{kind==="WALK"?<Footprints/>:<Car/>} Route preview covers {kind==="WALK"?"walking":"driving"} between area markers only.</p>
+  </div>}
       {hotels && (
         <p>Contact the hotel to confirm current pricing and availability.</p>
       )}
@@ -204,7 +214,7 @@ export function Services({
         {t("Open in Google Maps", "গুগল ম্যাপে দেখুন")} ↗
       </a>
       {isPending ? (
-        "Checking provider…"
+        <div className="skeleton" aria-label="Checking provider"/>
       ) : error ? (
         error.message
       ) : !data ? (
@@ -217,10 +227,10 @@ export function Services({
           <b>Google Maps · {data.retrieved_at}</b>
           {route && !data.data.routes?.length && "No supported route"}
           {data.data.routes?.map((r, i) => (
-            <p key={i}>
-              {i + 1} · {r.distanceMeters / 1000} km ·{" "}
+            <button key={i} className={index===i?"chosen-route":""} onClick={()=>routeIndex(i)}>
+              Route {i + 1} · {r.distanceMeters / 1000} km ·{" "}
               {Math.ceil(parseInt(r.duration) / 60)} min {r.warnings?.join(" ")}
-            </p>
+            </button>
           ))}
           {compare.length > 0 && (
             <button onClick={() => show(!only)}>
@@ -231,25 +241,12 @@ export function Services({
           {hotels && booking && rows.length > 0 && (
             <Offers key={rows.map((x) => x.id).join(",")} places={rows} />
           )}
-          <div className="fields">
+          <div className={only?"fields":"listing-grid"}>
             {rows.map((x) => (
               <div className="panel stack" key={x.id}>
-                <h3>{x.displayName.text}</h3>
-                <p>{x.formattedAddress}</p>
-                {x.rating && (
-                  <b>
-                    ★ {x.rating} ({x.userRatingCount})
-                  </b>
-                )}
-                {x.nationalPhoneNumber}
-                {x.currentOpeningHours?.openNow && "Open now"}
-                <a href={x.googleMapsUri}>Directions ↗</a>
-                {x.websiteUri?.startsWith("https://") && (
-                  <a href={x.websiteUri}>Website ↗</a>
-                )}
-                {x.attributions?.map((a) => (
-                  <span key={a.provider}>{a.provider}</span>
-                ))}
+                <ListingInfo item={x} center={d} hotels={hotels}/>
+                <span>Google Maps · {data.retrieved_at}</span>
+                <button onClick={()=>inspect(x)}>View details ↗</button>
                 {!only && (
                   <button
                     disabled={!compare.includes(x.id) && compare.length === 4}
@@ -272,6 +269,8 @@ export function Services({
         </>
       )}
     </section>
+    <ServiceMap dest={dest} origin={route?origin:undefined} results={rows} select={inspect} choose={choose} line={data?.data.routes?.[index]?.polyline?.encodedPolyline}/>
+    {selected&&<ListingModal item={selected} center={d} hotels={hotels} close={()=>inspect(undefined)}/>}</div>
   );
 }
 type WeatherData = {

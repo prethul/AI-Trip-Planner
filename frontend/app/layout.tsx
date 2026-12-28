@@ -6,6 +6,7 @@ import "@fontsource-variable/playfair-display";
 import "@fontsource-variable/playfair-display/wght-italic.css";
 import "./globals.css";
 import "./editorial.css";
+import "./workspace.css";
 import Shell from "../components/Shell";
 export const metadata = {
   title: "VromonAI · Discover Bangladesh",

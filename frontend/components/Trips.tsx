@@ -5,7 +5,9 @@ import Notices from "./Notices";
 import dynamic from "next/dynamic";
 import { useQuery } from "@tanstack/react-query";
 import { api, Trip, title, get, money, useText, useUI, supabase } from "./core";
-import { GeoMap } from "./Home";
+import {photos} from "./core"
+import {PanelLeftClose,PanelLeftOpen,LayoutDashboard,Route,Map,Hotel,Bus,Utensils,Wallet,Receipt,CloudSun,ListChecks,Users,Sparkles,HeartPulse,ArrowUpRight} from 'lucide-react'
+import {TripMap} from './TripMap'
 import { Assistant, Services, Weather } from "./Services";
 import { Checklist, Itinerary } from "./Itinerary";
 import Expenses, { download } from "./Expenses";
@@ -36,7 +38,7 @@ export function Trips() {
         <div className="panel">Your saved plans will appear here.</div>
       ) : (
         data.map((x) => (
-          <section className="panel" key={x.id}>
+          <section className="panel saved-trip" key={x.id}>{photos[x.request.destinations[0]]&&<img loading="lazy" src={photos[x.request.destinations[0]]} alt=""/>}
             <small>
               {x.mode} · {x.role}
             </small>
@@ -177,7 +179,7 @@ export function Dashboard({
   id: string;
   tab?: string;
 }) {
-  const [trip, set] = useState<Trip>(),
+  const [collapsed,fold]=useState(false),[trip, set] = useState<Trip>(),
     [prev, undo] = useState<Trip>(),
     [notice, msg] = useState(""),
     [busy, wait] = useState(false),
@@ -224,7 +226,7 @@ export function Dashboard({
       if (live) supabase?.removeChannel(live);
     };
   }, [path, id]);
-  if (!trip) return <p>{notice || "Loading trip…"}</p>;
+  if (!trip) return notice?<p>{notice}</p>:<div className="skeleton" aria-label="Loading trip"/>;
   const p = trip.request,
     d = p.destinations[0],
     overview = tab === "overview";
@@ -249,7 +251,8 @@ export function Dashboard({
     }
   }
   return (
-    <>
+    <div className={"workspace"+(collapsed?" compact":"")}>
+    <div className="trip-head" style={photos[d]?{backgroundImage:"linear-gradient(90deg,#012b22dc,#06251e33),url("+photos[d]+")"}:undefined}>
       <small>
         {trip.mode} · {trip.role} · revision {trip.revision}
       </small>
@@ -259,7 +262,9 @@ export function Dashboard({
         {p.adults + p.children} travelers ·{" "}
         {money(p.budget * (p.individual ? p.adults + p.children : 1))} budget
       </p>
-      <div className="chips">
+      </div>
+      <aside className="trip-nav">
+      <button className="collapse" aria-label={collapsed?"Expand trip menu":"Collapse trip menu"} onClick={()=>fold(!collapsed)}>{collapsed?<PanelLeftOpen/>:<><PanelLeftClose/> Trip menu</>}</button>
         {[
           "overview",
           "itinerary",
@@ -274,19 +279,11 @@ export function Dashboard({
           "group",
           "assistant",
           "emergency",
-        ].map((k) => (
-          <Link
-            key={k}
-            className={"capitalize " + (k === tab ? "on" : "")}
-            href={path + "/" + k}
-          >
-            {k}
-          </Link>
-        ))}
+        ].map((k,i) => {const Icon=[LayoutDashboard,Route,Map,Hotel,Bus,Utensils,Wallet,Receipt,CloudSun,ListChecks,Users,Sparkles,HeartPulse][i];return <Link key={k} className={"capitalize "+(k===tab?"on":"")} aria-label={k} title={k} href={path+"/"+k}><Icon size={18}/><span>{k}</span></Link>})}
         {prev && prev.revision === trip.revision - 1 && (
           <button onClick={() => save(prev)}>Undo</button>
         )}
-      </div>
+      </aside><div className="trip-body">
       {notice && (
         <p role="alert" className="warn">
           {notice}
@@ -299,7 +296,7 @@ export function Dashboard({
             and opening hours require confirmation. Generated{" "}
             {trip.generated_at.slice(0, 10)}.
           </p>
-          <div className="chips">
+          <details className="export-tools"><summary>Export or save offline</summary><div className="chips">
             <button onClick={() => window.print()}>Print / PDF</button>
             <button onClick={() => calendar(trip)}>Calendar</button>
             <button
@@ -320,7 +317,7 @@ export function Dashboard({
               Save offline copy
             </button>
             <a href="/offline.html">Offline copies</a>
-          </div>
+          </div></details>
           {research && (
             <section className="panel stack">
               <h3>Gemini research · unverified</h3>
@@ -335,7 +332,7 @@ export function Dashboard({
           )}
         </>
       )}
-      <div className={overview ? "columns" : ""}>
+      <div className={overview ? "work-columns" : ""}>
         <div>
           {(overview || tab === "itinerary") && (
             <Itinerary trip={trip} save={save} />
@@ -361,13 +358,15 @@ export function Dashboard({
         </div>
         <div>
           {(overview || tab === "map") && (
-            <GeoMap ids={[p.origin, ...p.destinations]} />
+            <TripMap plan={p}/>
           )}
           {(overview || tab === "budget") && <Budget trip={trip} save={save} />}
-          {(overview || tab === "weather") && <Weather id={d} />}
+          {overview&&<details className="subpanel"><summary>Ask your assistant <Sparkles size={16}/></summary><Assistant plan={p} apply={trip.role==="viewer"?undefined:request=>save({...trip,request})}/></details>}
+          {overview?<details className="subpanel"><summary>Weather forecast <CloudSun size={16}/></summary><Weather id={d}/></details>:tab==="weather"&&<Weather id={d}/>}
+          {overview&&<Link className="subpanel more" href={path+"/transport"}>Route options <ArrowUpRight size={16}/></Link>}
           {overview && p.destinations.map((k) => <Notices key={k} id={k} />)}
         </div>
       </div>
-    </>
+    </div></div>
   );
 }

@@ -1,0 +1,132 @@
+header.floating{background:linear-gradient(180deg,#08191442,transparent)}
+.story em{letter-spacing:-.032em}
+.inside .page{padding-block:42px 80px}
+.inside .narrow{padding:clamp(18px,3.5vw,44px);border-radius:24px;box-shadow:0 14px 45px #16362809}
+.inside .narrow h2,.inside .service-list h2{font-size:clamp(32px,3vw,46px)}
+.inside .narrow small{margin-bottom:4px}
+.planner-page .ask-strip{margin-bottom:26px;border:1px solid var(--line);border-radius:16px;padding:12px;background:var(--wash)}
+.planner-page .ask-strip b span{display:none}
+.progress-story{display:grid;gap:12px;color:var(--soft)}
+.progress-story h2,.progress-story .done{color:var(--green)}
+.progress-story>svg{color:var(--amber);animation:pulse 1.4s ease-in-out infinite}
+.skeleton{height:155px;border-radius:18px;background:linear-gradient(105deg,var(--wash) 25%,var(--paper) 45%,var(--wash) 65%);background-size:300% 100%;animation:loading 1.6s linear infinite}
+@keyframes loading{to{background-position:-150% 0}}
+@keyframes pulse{50%{opacity:.45}}
+.mapbox{min-width:0}
+.landmark-pin span{display:block;width:24px;height:24px;transform:rotate(-45deg);border-radius:100% 100% 100% 0;background:#064e3b;border:2px solid #fff;box-shadow:0 4px 8px #0b261943}
+.landmark-pin span:after{content:'';position:absolute;inset:6px;background:#ffdfa3;border-radius:50%}
+.active-pin span,.landmark-pin:hover span{background:#cf7324;scale:1.25;transition:scale .25s}
+.mapbox .chips,.places-strip{margin-block:12px}
+.mapbox .chips button{font-size:12px;padding:9px 12px}
+.service-split{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:28px;align-items:start}
+.service-list.panel{margin:0;padding:clamp(18px,2.7vw,38px);gap:20px}
+.service-list details{border-block:1px solid var(--line);padding:6px 0}
+.service-list details[open]{padding-bottom:14px}
+.service-list p,.service-map p,.trip-map p,.finances p{font-size:14px;line-height:1.7}
+.service-map{position:sticky;top:108px}
+.service-map .leaflet-container,.provider-map{height:clamp(380px,65vh,765px)!important;border-radius:20px;overflow:hidden}
+.provider-map{margin-bottom:16px}
+.service-map p{color:var(--soft);font-size:13px}
+.wide-filters{display:grid;gap:14px}
+.filter-button{display:none}
+.journey-path{padding:5px 20px 18px;border-radius:18px;background:var(--wash)}
+.journey-path>div:not(.chips){display:flex;gap:10px;align-items:center;font-weight:750}
+.journey-path svg{width:18px}
+.journey-path>svg{margin-block:5px;color:var(--green)}
+.journey-path p{margin-top:14px}
+.chosen-route{padding:12px;border:1px solid var(--green);border-radius:14px}
+.listing-grid .panel,.service-list .fields .panel{padding:16px;gap:8px}
+.hotel-image{position:relative}
+.hotel-image img{width:100%;aspect-ratio:1.75;object-fit:cover;border-radius:15px}
+.hotel-image figcaption{position:absolute;bottom:6px;left:6px;background:#071913cc;padding:3px 6px;border-radius:6px;font-size:12px}
+.hotel-image figcaption a{color:white!important}
+.photo-buttons{position:absolute;inset:45% 8px auto;display:flex;justify-content:space-between}
+.photo-buttons button{background:#fff;color:#064e3b;border-radius:50%;padding:7px}
+.saved-trip{display:grid;grid-template-columns: auto minmax(0,1fr);gap:5px 24px;align-items:center}
+.saved-trip>img{width:230px;height:164px;border-radius:14px;object-fit:cover;grid-row:1/5}
+.saved-trip>:not(img){grid-column:2}
+.saved-trip h3{font:550 30px var(--display)}
+.saved-trip .chips{margin:5px 0 0}
+.page:has(.workspace){width:min(94%,1500px);padding-top:24px}
+.workspace{display:grid;grid-template-columns:197px minmax(0,1fr);gap:24px;align-items:start}
+.workspace.compact{grid-template-columns:60px minmax(0,1fr)}
+.trip-head{grid-column:1/-1;border-radius:23px;padding:34px 38px;color:#fff;background:#064e3b center 65%/cover}
+.trip-head small{color:#f1dfbf}
+.trip-head h2{margin:10px 0 13px;font-size:clamp(36px,3.5vw,58px)}
+.trip-nav{display:grid;position:sticky;top:102px;gap:4px;max-height:calc(100dvh - 114px);overflow:auto;scrollbar-width:thin}
+.trip-nav a,.trip-nav button{display:flex;align-items:center;gap:12px;padding:11px 15px;border-radius:12px;white-space:nowrap;font-size:14px;font-weight:700}
+.trip-nav .on{background:#064e3b;color:white}
+.trip-nav .collapse{margin-bottom:6px;color:var(--soft)}
+.compact .trip-nav span{display:none}
+.trip-body{min-width:0}
+.trip-body .warn{font-size:13px;color:#85410e!important}
+.export-tools{margin:13px 0;color:var(--green);font-size:14px;font-weight:700}
+.work-columns{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(320px,1fr);gap:22px}
+.work-columns>div{min-width:0}
+.work-columns .panel,.trip-map,.subpanel{padding:20px;margin:0 0 16px}
+.trip-map,.subpanel{border-radius:18px;background:var(--paper);border:1px solid var(--line)}
+.trip-map select{margin-bottom:15px}
+.trip-map .service-map{position:relative;top:auto}
+.work-columns .trip-map .leaflet-container,.work-columns .provider-map{height:230px!important}
+.subpanel summary{font-weight:750;display:flex;align-items:center;justify-content:space-between}
+.subpanel .panel{border:none;padding:18px 0 0;box-shadow:none}
+.timeline details{border-top:1px solid var(--line);padding-top:6px}
+.timeline summary{display:flex;align-items:center;gap:14px;font-size:18px}
+.timeline summary:after{content:'+';margin-left:auto;font-size:22px}
+.timeline details[open] summary:after{content:'−'}
+.timeline time{display:block;font-size:13px;font-weight:530;color:var(--soft)}
+.timeline img{width:75px;height:62px;border-radius:12px;object-fit:cover}
+.timeline details>button{font-size:13px;margin:0 0 10px}
+.timeline .line{align-items:center;border-bottom:none;border-left:2px solid var(--line);padding:14px 0 14px 18px;margin-left:6px;position:relative;animation:enter .32s}
+.timeline .line:before{content:'';position:absolute;left:-7px;top:calc(50% - 6px);width:12px;height:12px;border-radius:50%;background:var(--sage);border:2px solid var(--paper)}
+.timeline [draggable=true]{cursor:grab}
+.timeline .line span{min-width:85px}
+.finances h2{font-family:"Manrope Variable","Hind Siliguri",sans-serif;font-weight:800;font-size:34px}
+.finances .chips>*{width:100%;justify-content:space-between;white-space:normal;text-align:left}
+.chart-box{border-top:1px solid var(--line);padding-top:5px}
+.concierge .chips{margin:0}
+.concierge>.chips button{font-size:13px}
+.concierge h3{font:560 28px var(--display)}
+.chat-field{display:flex;align-items:center;gap:9px}
+.chat-field textarea{flex:1}
+.chat-field svg{width:20px}
+.question,.reply{padding:14px 18px;white-space:pre-wrap;max-width:89%;width:fit-content;margin-bottom:12px;border-radius:18px}
+.question{margin-left:auto;background:#064e3b;color:#fff}
+.reply{background:var(--wash)}
+.page>.concierge{max-width:840px;margin:0 auto}
+.page>.concierge h3{font-size:40px}
+.inside .columns>div>img{max-height:440px;object-fit:cover}
+@media(max-width:1100px){
+.workspace{grid-template-columns:156px minmax(0,1fr);gap:15px}
+.work-columns{gap:14px;grid-template-columns:minmax(0,1fr) 302px}
+.work-columns .panel,.trip-map{padding:16px}
+.trip-body .service-split{grid-template-columns:1fr}
+.timeline .row{gap:8px}
+}
+@media(max-width:940px){
+.workspace,.workspace.compact{display:block}
+.trip-nav{display:flex;overflow-x:auto;position:static;margin:15px 0;padding-bottom:5px}
+.trip-nav .collapse{display:none}
+.compact .trip-nav span{display:inline}
+.service-split{gap:15px}
+}
+@media(max-width:760px){
+.service-split,.work-columns{display:block}
+.service-map{position:relative;top:auto;margin-top:16px}
+.service-map .leaflet-container,.provider-map{height:330px!important}
+.wide-filters{display:none}
+.filter-button{display:flex;justify-content:center;align-items:center;gap:9px;border:1px solid var(--line);padding:11px;border-radius:12px}
+.filter-sheet,.booking dialog{margin:auto auto 0;width:100%;max-width:100%;border-radius:24px 24px 0 0;padding:22px 20px calc(24px + env(safe-area-inset-bottom));animation:slideUp .3s}
+@keyframes slideUp{from{transform:translateY(40px);opacity:0}}
+.trip-head{padding:25px 19px}
+.trip-head p{font-size:13px}
+.trip-head h2{font-size:33px}
+.timeline .line svg{width:14px}
+.saved-trip{display:block;padding:14px}
+.saved-trip>img{width:100%;height:185px;margin-bottom:16px}
+.saved-trip .chips{margin-top:12px}
+.workspace{padding:0 5px}
+.page>.concierge h3{font-size:28px}
+.timeline .line{font-size:14px}
+}
+@media print{.trip-nav,.export-tools,.chat-field,.subpanel{display:none}.workspace,.work-columns{display:block}.trip-head{color:black;background:none!important}}

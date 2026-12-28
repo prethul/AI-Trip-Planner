@@ -112,7 +112,7 @@ export default function Offers({
         </label>
         <label>
           Max per night · group (BDT)
-          <input type="number" min="1" name="max" />
+          <input type="range" min="0" max="50000" step="500" name="max" value={max} onChange={e=>limit(+e.target.value)} /><span>{max?money(max):'Any price'}</span>
         </label>
       </fieldset>
       <button disabled={pending} className="btn">

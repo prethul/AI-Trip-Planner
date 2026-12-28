@@ -1,7 +1,7 @@
 "use client";
 import { useRef, useState } from "react";
-import { api, Trip, useText } from "./core";
-import { GripVertical, Lock, Unlock, X } from "lucide-react";
+import { api, Trip, useText,photos,get } from "./core";
+import { GripVertical, Lock, Unlock, X,Pencil } from "lucide-react";
 type Props = { trip: Trip; save: (t: Trip) => void };
 export function Itinerary({ trip, save }: Props) {
   const [working, setWorking] = useState(-1),
@@ -10,11 +10,11 @@ export function Itinerary({ trip, save }: Props) {
     t = useText(),
     edit = trip.role !== "viewer";
   return (
-    <section className="panel stack">
+    <section className="panel stack timeline">
       <small>{t("Daily itinerary", "প্রতিদিনের পরিকল্পনা")}</small>
       {error && <p role="alert">{error}</p>}
       {trip.itinerary.map((day, i) => {
-        const items = day.activities;
+        const items = day.activities,stop=trip.request.destinations[Math.floor(i*trip.request.destinations.length/trip.itinerary.length)];
         function update(next: typeof items) {
           save({
             ...trip,
@@ -39,7 +39,7 @@ export function Itinerary({ trip, save }: Props) {
         return (
           <details open key={day.date}>
             <summary>
-              {t("Day", "দিন")} {i + 1} · {day.date}
+              {photos[stop]&&<img src={photos[stop]} loading="lazy" alt=""/>}<span>{t("Day", "দিন")} {i + 1} · {get(stop).name}<time>{day.date}</time></span>
             </summary>
             {edit && (
               <button
@@ -82,6 +82,7 @@ export function Itinerary({ trip, save }: Props) {
               >
                 {edit && <GripVertical size={15} />}
                 <span className="flex-1">{x.title}</span>
+                {edit&&!x.locked&&<button aria-label="Edit activity" onClick={()=>{const title=prompt("Activity",x.title)?.trim();if(title&&title.length<=140)update(items.map((v,k)=>k===j?{...v,title}:v))}}><Pencil size={15}/></button>}
                 {edit && (
                   <div className="flex gap-3">
                     {j > 0 && !x.locked && !items[j - 1].locked && (
