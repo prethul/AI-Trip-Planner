@@ -13,6 +13,8 @@ class Settings(BaseSettings):
     google_places_api_key: str = ""
     google_routes_api_key: str = ""
     google_geocoding_api_key: str = ""
+    hotel_provider_base_url: str = ""
+    hotel_provider_api_key: str = ""
     weather_api_base_url: str = "https://api.open-meteo.com/v1/forecast"
     timeout: int = 45
 

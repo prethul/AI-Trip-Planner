@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { all, get, dhaka, api, maps, useText, Plan, useUI } from "./core";
 import { Location } from "./Planner";
+import Offers from "./Offers";
 type Listing = {
   id: string;
   displayName: { text: string };
@@ -81,6 +82,7 @@ export function Services({
       "&travelmode=" +
       (kind === "WALK" ? "walking" : "driving")
     : maps(kind.replaceAll("_", " ") + " near " + d.name);
+  const booking = useUI((s) => s.booking);
   const rows =
     data?.data.places?.filter(
       (x) => (x.rating || 0) >= rating && (!only || compare.includes(x.id)),
@@ -226,6 +228,9 @@ export function Services({
             </button>
           )}
           {!route && !rows.length && "No matching places"}
+          {hotels && booking && rows.length > 0 && (
+            <Offers key={rows.map((x) => x.id).join(",")} places={rows} />
+          )}
           <div className="fields">
             {rows.map((x) => (
               <div className="panel stack" key={x.id}>

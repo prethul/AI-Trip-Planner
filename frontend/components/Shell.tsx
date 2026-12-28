@@ -42,8 +42,10 @@ export default function Shell({ children }: { children: React.ReactNode }) {
       bn: localStorage.lang === "bn",
       favorites: JSON.parse(localStorage.likes || "[]"),
     });
-    api<{ demo: boolean; gemini: boolean }>("/health")
-      .then((x) => useUI.setState({ demo: x.demo, ai: x.gemini }))
+    api<{ demo: boolean; gemini: boolean; booking: boolean }>("/health")
+      .then((x) =>
+        useUI.setState({ demo: x.demo, ai: x.gemini, booking: x.booking }),
+      )
       .catch(() => {});
     if ("serviceWorker" in navigator && process.env.NODE_ENV === "production")
       navigator.serviceWorker.register("/sw.js");

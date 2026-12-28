@@ -53,9 +53,10 @@ def budget(s: State):
 
 def options(s, i):
     d = s["stops"][i * len(s["stops"]) // s["plan"].days]
-    spots=[] if d["id"] in restricted else d.get("spots", [])
-    if i==s.get("replan"):spots=spots[1:]+spots[:1]
-    return d,spots
+    spots = [] if d["id"] in restricted else d.get("spots", [])
+    if i == s.get("replan"):
+        spots = spots[1:] + spots[:1]
+    return d, spots
 
 
 async def schedule(s: State):
@@ -70,7 +71,9 @@ async def schedule(s: State):
         days=[(options(s, i)[0]["name"], options(s, i)[1]) for i in range(p.days)],
         research=(s.get("research") or {}).get("summary", "")[:3500],
         weather=(s["observations"]["weather"] or {}).get("data", {}).get("daily"),
-        first_road_route=(s["observations"]["route"] or {}).get("data",{}).get("routes",[])[:1],
+        first_road_route=(s["observations"]["route"] or {})
+        .get("data", {})
+        .get("routes", [])[:1],
     )
     draft = await api.generate(
         "Choose zero to two zero-based attraction indices per day from that day's list only. Avoid repeats and allow transit, weather and rest. Return one list per day. "
@@ -117,8 +120,8 @@ def verify(s: State):
             if spots[j] not in used:
                 items.append(spots[j])
                 used.add(spots[j])
-        if i==s.get("replan"):
-            items.append(t("Flexible indoor break","ঘরের ভেতরে বিশ্রাম"))
+        if i == s.get("replan"):
+            items.append(t("Flexible indoor break", "ঘরের ভেতরে বিশ্রাম"))
         items.append(t("Meal and rest", "খাবার ও বিশ্রাম") + " · " + p.food)
         if i == p.days - 1:
             items.append(

@@ -11,6 +11,8 @@ services:
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
       GOOGLE_ROUTES_API_KEY: ${GOOGLE_ROUTES_API_KEY:-}
       GOOGLE_PLACES_API_KEY: ${GOOGLE_PLACES_API_KEY:-}
+      HOTEL_PROVIDER_API_KEY: ${HOTEL_PROVIDER_API_KEY:-}
+      HOTEL_PROVIDER_BASE_URL: ${HOTEL_PROVIDER_BASE_URL:-}
       WEATHER_API_BASE_URL: ${WEATHER_API_BASE_URL-https://api.open-meteo.com/v1/forecast}
     volumes: ["workspace:/data"]
     ports: ["127.0.0.1:8000:8000"]

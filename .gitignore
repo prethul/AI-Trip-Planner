@@ -11,3 +11,4 @@ test-results/
 *.log
 *.tsbuildinfo
 .scratch/
+pytest-cache-files-*/
