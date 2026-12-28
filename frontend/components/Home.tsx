@@ -1,172 +1,78 @@
 "use client";
-import { useState, useEffect } from "react";
+import {useState,useEffect,useRef} from "react";
 import Link from "next/link";
-import { motion } from "motion/react";
-import {
-  ArrowRight,
-  ChevronLeft,
-  ChevronRight,
-  MapPin,
-  Heart,
-  Sparkles,
-  Search,
-  Pause,
-  Play,
-} from "lucide-react";
-import { places, get, photos, areas, useText, useUI, Place, all } from "./core";
+import {motion,useReducedMotion,useScroll,useTransform} from "motion/react";
+import {ArrowRight,ArrowUpRight,ChevronLeft,ChevronRight,MapPin,Heart,Pause,Play,Search,Compass,X,Expand,Waves,Mountain,Leaf,Sailboat,Landmark,Trees,CalendarDays,Gem,LayoutGrid} from "lucide-react";
+import {places,get,photos,areas,useText,useUI,Place,all} from "./core";
 import Planner from "./Planner";
 import Train from "./Train";
 import dynamic from "next/dynamic";
-export const GeoMap = dynamic(() => import("./Map"), {
-  ssr: false,
-  loading: () => <div className="panel">Loading map…</div>,
-});
-const featured = Object.keys(photos).map(get),
-  slides = [featured[2], featured[1], featured[0], featured[3]];
-export function Cards({ items }: { items: Place[] }) {
-  const t = useText(),
-    likes = useUI((s) => s.favorites);
-  return (
-    <div className="cards">
-      {items.map((d) => {
-        const liked = likes.includes(d.id);
-        return (
-          <article
-            key={d.id}
-            className={"tile " + (!photos[d.id] ? "plain" : "")}
-          >
-            <Link href={"/destinations/" + d.id}>
-              {photos[d.id] && (
-                <img loading="lazy" src={photos[d.id]} alt={d.name} />
-              )}
-              <div>
-                <h3>{t(d.name, d.bn)}</h3>
-                <span>
-                  <MapPin size={15} />
-                  {t(get(d.parent!).name, get(d.parent!).bn)} ·{" "}
-                  {d.kind || d.type}
-                </span>
-              </div>
-            </Link>
-            <button
-              className="circle"
-              aria-label={"Favorite " + d.name}
-              aria-pressed={liked}
-              onClick={() => {
-                const favorites = liked
-                  ? likes.filter((k) => k !== d.id)
-                  : [...likes, d.id];
-                localStorage.likes = JSON.stringify(favorites);
-                useUI.setState({ favorites });
-              }}
-            >
-              <Heart size={19} fill={liked ? "#ed655e" : "none"} />
-            </button>
-          </article>
-        );
-      })}
-    </div>
-  );
+export const GeoMap=dynamic(()=>import("./Map"),{ssr:false,loading:()=><div className="skeleton"/>})
+const slides=["sajek-valley","tanguar-haor","srimangal","coxs-bazar"].map(get)
+const featured=["kuakata","srimangal","tanguar-haor","coxs-bazar","sonargaon"].map(get)
+const categories=[
+ ["All","??",LayoutGrid,""],
+ ["Beaches","??????????",Waves,"coxs-bazar kuakata saint-martins-island"],
+ ["Mountains","??????",Mountain,"sajek-valley bandarban sitakunda"],
+ ["Tea gardens","?? ?????",Leaf,"srimangal sylhet"],
+ ["Rivers & haors","??? ? ????",Sailboat,"tanguar-haor rangamati kaptai nikli-haor jaflong"],
+ ["History","??????",Landmark,"sonargaon paharpur mahasthangarh bagerhat"],
+ ["Forests","??",Trees,"sundarbans ratargul"],
+ ["Weekends","??????????",CalendarDays,"sonargaon srimangal kuakata"],
+ ["Hidden gems","????? ???????",Gem,"bisnakandi nikli-haor tanguar-haor"]
+] as const
+function matches(d:Place,i:number){return !i||categories[i][3].split(" ").includes(d.id)}
+function Categories({value,onChange}:{value:number;onChange:(i:number)=>void}){
+ const t=useText()
+ return <div className="categories">{categories.map(([name,bn,Icon],i)=><button key={name} aria-pressed={value===i} onClick={()=>onChange(i)}><Icon size={17}/>{t(name,bn)}</button>)}</div>
 }
-export function Home() {
-  const t = useText(),
-    [i, set] = useState(0),
-    [paused, pause] = useState(false),
-    d = slides[i];
-  useEffect(() => {
-    if (!paused && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      const timer = setTimeout(() => set((i + 1) % 4), 16000);
-      return () => clearTimeout(timer);
-    }
-  }, [i, paused]);
-  return (
-    <>
-      <section className="hero">
-        <img
-          className="scene"
-          fetchPriority="high"
-          src={photos[d.id]}
-          key={i}
-          alt={d.name}
-        />
-        <div className="shade" />
-        <Train paused={paused} />
-        <div className="wrap stage">
-          <div className="intro">
-            <span className="pill">
-              <Sparkles size={16} />
-              {t("Your AI travel companion", "আপনার এআই ভ্রমণসঙ্গী")}
-            </span>
-            <h1>
-              {t("Discover Bangladesh.", "বাংলাদেশ আবিষ্কার করুন।")}
-              <br />
-              <em>{t("Let AI Plan Your Journey.", "পরিকল্পনা করুক এআই।")}</em>
-            </h1>
-            <p>
-              {t(
-                "From your current location to your dream destination, plan every detail of your journey with VromonAI.",
-                "আপনার বর্তমান অবস্থান থেকে স্বপ্নের গন্তব্য পর্যন্ত, ভ্রমণের প্রতিটি ধাপ সাজান VromonAI দিয়ে।",
-              )}
-            </p>
-          </div>
-          <div className="caption">
-            <Link href={"/destinations/" + d.id}>
-              <MapPin size={17} />
-              {t(d.name, d.bn)}, {t(get(d.parent!).name, get(d.parent!).bn)}
-            </Link>
-            <button
-              className="circle"
-              aria-label="Previous photo"
-              onClick={() => set((i + 3) % 4)}
-            >
-              <ChevronLeft />
-            </button>
-            <button
-              className="circle pause-motion"
-              aria-label={
-                paused
-                  ? t("Resume animations", "আবার চালান")
-                  : t("Pause animations", "অ্যানিমেশন থামান")
-              }
-              onClick={() => pause(!paused)}
-            >
-              {paused ? <Play size={15} /> : <Pause size={15} />}
-            </button>
-            <button
-              className="circle"
-              aria-label="Next photo"
-              onClick={() => set((i + 1) % 4)}
-            >
-              <ChevronRight />
-            </button>
-          </div>
-          <div className="dots">
-            {slides.map((s, j) => (
-              <button
-                aria-label={s.name}
-                key={j}
-                onClick={() => set(j)}
-                className={i === j ? "selected" : ""}
-              />
-            ))}
-          </div>
-        </div>
-      </section>
-      <div className="wrap lift">
-        <Planner quick />
-      </div>
-      <section className="wrap collection">
-        <div className="row">
-          <div>
-            <small>{t("Explore Bangladesh", "ঘুরে দেখুন বাংলাদেশ")}</small>
-            <h2>{t("Popular destinations", "জনপ্রিয় গন্তব্য")}</h2>
-          </div>
-          <Link className="more" href="/explore">
-            {t("View all", "সব দেখুন")} <ArrowRight size={18} />
-          </Link>
-        </div>
-        <Cards items={featured} />
-      </section>
+export function Cards({items}:{items:Place[]}){
+ const t=useText(),likes=useUI(s=>s.favorites),[preview,pick]=useState<Place>(),modal=useRef<HTMLDialogElement>(null)
+ return <><div className="mosaic">{items.map((d)=>{
+ const liked=likes.includes(d.id),district=get(d.parent!)
+ return <article key={d.id} className={"postcard"+(photos[d.id]?"":" text-only")}>
+ <Link href={"/destinations/"+d.id}>
+ {photos[d.id]&&<img loading="lazy" src={["srimangal","sajek-valley","jaflong"].includes(d.id)?"/"+d.id+"-small.webp":photos[d.id]} alt={d.name} style={{viewTransitionName:"photo-"+d.id}}/>}
+ <div className="card-words"><span><MapPin size={15}/>{t(district.name,district.bn)} ? {d.kind||d.type}</span><h3>{t(d.name,d.bn)} <ArrowUpRight size={21}/></h3></div></Link>
+ <button className="save-place" aria-label={"Favorite "+d.name} aria-pressed={liked} onClick={()=>{const favorites=liked?likes.filter(k=>k!==d.id):[...likes,d.id];localStorage.likes=JSON.stringify(favorites);useUI.setState({favorites})}}><Heart size={18} fill={liked?"#ffae74":"none"}/></button>
+ {photos[d.id]&&<button className="enlarge" aria-label={"Preview "+d.name} onClick={()=>{pick(d);modal.current?.showModal()}}><Expand size={17}/></button>}</article>})}</div>
+ <dialog ref={modal} className="preview">{preview&&<><img src={photos[preview.id]} alt={preview.name}/><button className="circle" aria-label="Close" onClick={()=>modal.current?.close()}><X/></button><Link href={"/destinations/"+preview.id}>{t(preview.name,preview.bn)} <ArrowUpRight/></Link></>}</dialog></>
+}
+export function Home(){
+ const t=useText(),[i,set]=useState(0),[paused,pause]=useState(false),[category,filter]=useState(0),d=slides[i],reduce=useReducedMotion()
+ const {scrollY}=useScroll(),y=useTransform(scrollY,[0,800],[0,110])
+ const [selected,select]=useState("sajek-valley"),active=get(selected)
+ useEffect(()=>{if(!reduce&&!paused){const timer=setTimeout(()=>set((i+1)%slides.length),13000);return ()=>clearTimeout(timer)}},[i,paused,reduce])
+ return <>
+ <section className="cover">
+ <motion.div className="backdrop-scene" style={{y:reduce?0:y}}>
+ {slides.map((s,j)=><img key={s.id} className={i===j?"in-view":""} fetchPriority={j===0?"high":"low"} src={photos[s.id]} srcSet={["sajek-valley","srimangal"].includes(s.id)?"/"+s.id+"-small.webp 920w, "+photos[s.id]+" 1900w":undefined} sizes="100vw" alt={s.name} aria-hidden={j!==i} style={{objectPosition:s.id==="sajek-valley"?"center 76%":"center 64%",animationPlayState:paused?"paused":"running"}}/>)}
+ </motion.div><div className="veil"/>
+ <div className="wrap cover-inner">
+ <div className="story">
+ <div className="kicker"><span/>{t("Your AI travel companion","????? ??? ??????????")}</div>
+ <h1>{t("Bangladesh is waiting.","???????? ??????????")}<br/><em>{t("Where will you go next?","???? ?????? ??????")}</em></h1>
+ <div className="hero-actions">
+ <Link href="/planner" className="journey">{t("Plan My Journey","????? ????????? ????")}<ArrowRight size={19}/></Link>
+ <Link href="/explore"><Compass size={19}/>{t("Explore Bangladesh","???????? ???? ?????")}</Link></div>
+ </div>
+ <div className="gallery">
+ <Link href={"/destinations/"+d.id} key={i}><MapPin size={17}/>{t(d.name,d.bn)}, {t(get(d.parent!).name,get(d.parent!).bn)}</Link>
+ <div className="gallery-row">
+ <button aria-label="Previous photo" onClick={()=>set((i+3)%4)}><ChevronLeft/></button>
+ <b>0{i+1}</b><div className="slide-track">{slides.map((s,j)=><button key={j} aria-label={s.name} className={i===j?"current":""} onClick={()=>set(j)}/>)}</div><span>04</span>
+ <button aria-label="Next photo" onClick={()=>set((i+1)%4)}><ChevronRight/></button>
+ <button className="pause-motion" aria-label={paused?"Resume animations":"Pause animations"} onClick={()=>pause(!paused)}>{paused?<Play size={14}/>:<Pause size={14}/>}</button>
+ </div></div>
+ </div></section>
+ <div className="wrap booking"><Planner quick/></div>
+ <section className="wrap guide">
+ <div className="row"><div><small>{t("The destination guide","??????? ??????????")}</small><h2>{t("Explore Bangladesh","???? ????? ????????")}</h2></div>
+ <Link href="/explore" className="more">{t("View all destinations","?? ???????")} <ArrowUpRight size={18}/></Link></div>
+ <Categories value={category} onChange={filter}/>
+ <Cards items={category?places.filter(d=>matches(d,category)):featured}/>
+ </section>
+ <div className="train-strip"><Train paused={paused}/></div>
       <section className="wrap collection">
         <small>{t("Trip ideas", "ভ্রমণের ধারণা")}</small>
         <h2>
@@ -181,7 +87,7 @@ export function Home() {
                 "4 friends · 2 days · ৳8,000 group target",
                 "৪ বন্ধু · ২ দিন · মোট বাজেট ৳৮,০০০",
               ),
-              "/tea.webp",
+              "/tea-small.webp",
             ],
             [
               "weekend-trip",
@@ -224,7 +130,10 @@ export function Home() {
               </Link>
             ))}
         </div>
-        <GeoMap ids={places.map((p) => p.id)} />
+        <div className="atlas"><GeoMap ids={places.map(p=>p.id)} active={selected} onSelect={select}/>
+        <div className="atlas-detail" key={selected}>{photos[selected]&&<img loading="lazy" src={photos[selected]} alt={active.name}/>}<small>{active.kind} ? {get(active.parent!).name}</small><h3>{t(active.name,active.bn)}</h3><p>{active.spots?.join(" ? ")}</p>
+        <Link className="more" href={"/destinations/"+selected}>{t("Destination guide","?????????")} <ArrowUpRight size={18}/></Link></div></div>
+        <div className="places-strip">{places.map(p=><button key={p.id} aria-pressed={p.id===selected} onClick={()=>select(p.id)}>{t(p.name,p.bn)}</button>)}</div>
       </motion.section>
     </>
   );
@@ -233,11 +142,11 @@ export function Explore({ division = "", favorites = false }) {
   const likes = useUI((s) => s.favorites),
     t = useText(),
     [query, set] = useState(""),
-    [kind, filter] = useState("All");
+    [kind, filter] = useState(0);
   const results = (favorites ? likes.map(get) : query ? all : places).filter(
     (x) =>
       (!division || x.parent?.startsWith(division)) &&
-      (kind === "All" || x.kind === kind) &&
+      matches(x,kind) &&
       [x.name, x.bn, get(x.parent!).name, get(x.parent!).bn]
         .join(" ")
         .toLowerCase()
@@ -266,19 +175,7 @@ export function Explore({ division = "", favorites = false }) {
           onChange={(e) => set(e.target.value)}
         />
       </label>
-      <div className="chips">
-        {["All", "Nature", "Hills", "Beach", "Forest", "Lake", "Heritage"].map(
-          (k) => (
-            <button
-              className={kind === k ? "on" : ""}
-              key={k}
-              onClick={() => filter(k)}
-            >
-              {k}
-            </button>
-          ),
-        )}
-      </div>
+      <Categories value={kind} onChange={filter}/>
       <Cards items={results.slice(0, 60)} />
       {!results.length && (
         <p>{t("No destinations yet.", "এখনও কোনো গন্তব্য নেই।")}</p>

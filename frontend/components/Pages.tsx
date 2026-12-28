@@ -41,7 +41,7 @@ export default function Pages({ path }: { path: string[] }) {
                 {photos[id] && (
                   <img
                     className="w-full rounded-2xl"
-                    src={photos[id]}
+                    src={photos[id]} style={{viewTransitionName:"photo-"+id}}
                     alt={d.name}
                   />
                 )}
@@ -89,14 +89,11 @@ export default function Pages({ path }: { path: string[] }) {
             <h3>Photography</h3>
             <p>
               Photographs from Wikimedia Commons, cropped for display and
-              compressed where applicable. Images and adaptations remain under{" "}
-              <a href="https://creativecommons.org/licenses/by-sa/4.0/">
-                CC BY-SA 4.0
-              </a>
-              .
+              compressed where applicable. All use <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> except Kuakata beach (<a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>) and Kaptai Lake of Rangamati (<a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a>).
             </p>
             {[
               ["Sajek Valley 00.jpg", "Ahnaf010"],
+["Bandarban Bangladesh.jpg","RafidAlvi"],["Rangamati kaptai lake.jpg","Ferdous"],["The Sundarbans Mangrove Forest.jpg","MAhmadS17"],["Sonargaon panam city.jpg","?????? ??????"],["Tanguar Haor Houseboat.jpg","Ahnaf Tahmid Manan"],["Sylhet Keen Bridge.jpg","Ahbab999"],["Kaptai Lake of Rangamati.jpg","Mahjuja Islam"],["Kuakata beach.jpg","Sparkle24"],
               ["Sreemangal tea garden 2017-08-20.jpg", "Mar11"],
               ["Tea garden , shrimangal.jpg", "Asikul Islam Himel"],
               ["Cox's Bazar Sea Beach Sunset.jpg", "Prashun12"],

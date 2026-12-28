@@ -14,6 +14,7 @@ export const photos: Record<string, string> = {
   srimangal: "/srimangal.webp",
   "sajek-valley": "/sajek-valley.webp",
   jaflong: "/jaflong.webp",
+  bandarban:"/bandarban.webp",rangamati:"/rangamati.webp","tanguar-haor":"/tanguar-haor.webp",sundarbans:"/sundarbans.webp",sylhet:"/sylhet.webp",kuakata:"/kuakata.webp",sonargaon:"/sonargaon.webp",kaptai:"/kaptai.webp",
 };
 export const useUI = create<{
   bn: boolean;
