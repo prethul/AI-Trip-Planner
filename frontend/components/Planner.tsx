@@ -134,18 +134,41 @@ export default function Planner({
     router = useRouter(),
     t = useText(),
     { bn, ai, demo } = useUI();
-  const [p, set] = useState<Plan>(() => ({
-      ...defaults(),
-      destinations: destination ? [destination] : [],
-    })),
+  const [p, set] = useState<Plan>(() => {
+      const base = defaults();
+      if (destination === "student-trip")
+        return {
+          ...base,
+          adults: 4,
+          budget: 8000,
+          style: "Student",
+          hotel: "Budget",
+          food: "Budget",
+          transport: "Bus",
+          end: today(2),
+        };
+      if (destination === "weekend-trip") {
+        const offset = (5 - new Date(today()).getUTCDay() + 7) % 7 || 7;
+        return {
+          ...base,
+          destinations: ["coxs-bazar"],
+          style: "Beach",
+          start: today(offset),
+          end: today(offset + 1),
+        };
+      }
+      if (destination === "tea-trip")
+        return { ...base, destinations: ["srimangal"] };
+      return { ...base, destinations: destination ? [destination] : [] };
+    }),
     [step, go] = useState(0),
     [error, msg] = useState(""),
     [stage, progress] = useState(""),
     abort = useRef<AbortController | null>(null);
   useEffect(() => {
-    set((v) => ({ ...v, start: today(1), end: today(3) }));
+    if (quick) set((v) => ({ ...v, start: today(1), end: today(3) }));
     return () => abort.current?.abort();
-  }, []);
+  }, [quick]);
   const change = (patch: Partial<Plan>) => {
     set({ ...p, ...patch });
     msg("");

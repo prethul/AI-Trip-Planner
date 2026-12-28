@@ -97,6 +97,7 @@ export default function Pages({ path }: { path: string[] }) {
             </p>
             {[
               ["Sajek Valley 00.jpg", "Ahnaf010"],
+              ["Sreemangal tea garden 2017-08-20.jpg", "Mar11"],
               ["Tea garden , shrimangal.jpg", "Asikul Islam Himel"],
               ["Cox's Bazar Sea Beach Sunset.jpg", "Prashun12"],
               ["Jaflong sylhet.jpg", "Ferdous"],

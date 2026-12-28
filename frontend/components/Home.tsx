@@ -151,6 +151,46 @@ export function Home() {
         </div>
         <Cards items={featured} />
       </section>
+      <section className="wrap collection">
+        <small>{t("Trip ideas", "ভ্রমণের ধারণা")}</small>
+        <h2>
+          {t("Plan around your time and budget", "সময় ও বাজেট অনুযায়ী পরিকল্পনা")}
+        </h2>
+        <div className="ideas">
+          {[
+            [
+              "student-trip",
+              t("Student getaway", "ছাত্রছাত্রীদের ভ্রমণ"),
+              t(
+                "4 friends · 2 days · ৳8,000 group target",
+                "৪ বন্ধু · ২ দিন · মোট বাজেট ৳৮,০০০",
+              ),
+              "/tea.webp",
+            ],
+            [
+              "weekend-trip",
+              t("A weekend by the sea", "সাগরপাড়ে ছুটি"),
+              t("Cox’s Bazar · Friday to Saturday", "কক্সবাজার · শুক্র ও শনিবার"),
+              photos["coxs-bazar"],
+            ],
+            [
+              "tea-trip",
+              t("Tea country escape", "চা বাগানে অবকাশ"),
+              t("Srimangal · 3 days in nature", "শ্রীমঙ্গল · প্রকৃতিতে ৩ দিন"),
+              photos.srimangal,
+            ],
+          ].map(([slug, name, detail, image]) => (
+            <Link href={"/planner/" + slug} key={slug}>
+              <img src={image} loading="lazy" alt="" />
+              <div>
+                <b>{name}</b>
+                <p>{detail}</p>
+              </div>
+              <ArrowRight size={18} />
+            </Link>
+          ))}
+        </div>
+      </section>
       <motion.section
         initial={{ opacity: 0 }}
         whileInView={{ opacity: 1 }}
