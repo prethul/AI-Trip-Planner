@@ -1,0 +1,41 @@
+{
+  "name": "frontend",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "playwright test",
+    "dev": "next dev --webpack",
+    "build": "next build --webpack",
+    "start": "next start"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@fontsource-variable/manrope": "^6.0.0",
+    "@fontsource/hind-siliguri": "^6.0.0",
+    "@playwright/test": "^1.66.1",
+    "@supabase/supabase-js": "^2.121.0",
+    "@tailwindcss/postcss": "^4.3.5",
+    "@tanstack/react-query": "^5.109.0",
+    "@types/leaflet": "^1.9.23",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "leaflet": "^1.9.4",
+    "lucide-react": "^1.96.0",
+    "motion": "^15.0.3",
+    "next": "^16.5.3",
+    "next-intl": "^4.17.5",
+    "prettier": "^3.10.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-hook-form": "^7.94.0",
+    "recharts": "^3.11.3",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^5.9.3",
+    "zod": "^4.6.7",
+    "zustand": "^5.1.1"
+  }
+}
