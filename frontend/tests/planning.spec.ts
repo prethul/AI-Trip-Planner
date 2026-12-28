@@ -51,29 +51,31 @@ for (const width of [390, 1440]) {
     await page.getByText("Save offline copy").click();
     await page.getByText("Offline copies", { exact: true }).click();
     await expect(page.getByText("□ Hat")).toBeVisible();
-    await context.setOffline(true)
-    await page.getByPlaceholder('Expense').fill('Dinner')
-    await page.getByPlaceholder('BDT').fill('45.12')
-    await page.getByPlaceholder('Paid by').fill('Sam')
-    await page.getByPlaceholder('Shared with, separated by commas').fill('Sam')
-    await page.getByText('Queue expense').click()
-    await expect(page.getByText('Dinner · ৳45.12 · Sam')).toBeVisible()
-    await context.setOffline(false)
+    await context.setOffline(true);
+    await page.getByPlaceholder("Expense").fill("Dinner");
+    await page.getByPlaceholder("BDT").fill("45.12");
+    await page.getByPlaceholder("Paid by").fill("Sam");
+    await page.getByPlaceholder("Shared with, separated by commas").fill("Sam");
+    await page.getByText("Queue expense").click();
+    await expect(page.getByText("Dinner · ৳45.12 · Sam")).toBeVisible();
+    await context.setOffline(false);
     await page.goto("/trips");
     await expect(page.getByText("Open trip").first()).toBeVisible();
     await page.getByText("Open trip").first().click();
-    await page.getByRole('link',{name:'expenses',exact:true}).click()
-    await page.getByText('Import queued expenses').click()
-    await expect(page.getByText('৳45.12 spent')).toBeVisible()
-    await page.getByLabel('Expense',{exact:true}).fill('Launch')
-    await page.getByLabel('Amount (BDT)').fill('123.45')
-    await page.getByLabel('Paid by').fill('Sam')
-    await page.getByLabel('Shared with').fill('Sam, Mina')
-    await page.getByRole('button',{name:'Add expense'}).click()
-    await expect(page.getByText('Mina → Sam · ৳61.72')).toBeVisible()
-    await page.getByRole('link',{name:'itinerary',exact:true}).click()
-    page.once('dialog',dialog=>dialog.accept())
-    await page.getByText('Replan day').first().click()
-    await expect(page.getByText('Flexible indoor break')).toBeVisible({timeout:25000})
+    await page.getByRole("link", { name: "expenses", exact: true }).click();
+    await page.getByText("Import queued expenses").click();
+    await expect(page.getByText("৳45.12 spent")).toBeVisible();
+    await page.getByLabel("Expense", { exact: true }).fill("Launch");
+    await page.getByLabel("Amount (BDT)").fill("123.45");
+    await page.getByLabel("Paid by").fill("Sam");
+    await page.getByLabel("Shared with").fill("Sam, Mina");
+    await page.getByRole("button", { name: "Add expense" }).click();
+    await expect(page.getByText("Mina → Sam · ৳61.72")).toBeVisible();
+    await page.getByRole("link", { name: "itinerary", exact: true }).click();
+    page.once("dialog", (dialog) => dialog.accept());
+    await page.getByText("Replan day").first().click();
+    await expect(page.getByText("Flexible indoor break")).toBeVisible({
+      timeout: 25000,
+    });
   });
 }

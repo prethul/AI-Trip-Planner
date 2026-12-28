@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import Notices from "./Notices";
 import { Explore, GeoMap } from "./Home";
 import { Dashboard, Trips } from "./Trips";
 import { Account, Admin } from "./Account";
@@ -67,6 +68,7 @@ export default function Pages({ path }: { path: string[] }) {
               </div>
               <div>
                 <GeoMap ids={[id]} />
+                <Notices id={id} />
                 <Weather id={id} />
               </div>
             </div>

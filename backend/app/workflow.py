@@ -7,6 +7,7 @@ from langgraph.graph import END, START, StateGraph
 
 from . import providers as api
 from .domain import RequestPlan, Trip, budgets, by_id, recommend, restricted
+from .notices import active
 
 
 class State(TypedDict, total=False):
@@ -14,6 +15,7 @@ class State(TypedDict, total=False):
     plan: RequestPlan
     stops: list
     observations: dict
+    held: list[str]
     research: dict | None
     choices: list
     draft: api.Suggestion | None
@@ -36,10 +38,12 @@ async def lookup(s: State):
         api.search(d, "restaurant"),
         api.search(d, "tourist_attraction"),
     )
+    held = [stop["id"] for stop in s["stops"] if await active([stop["id"]])]
     return {
+        "held": held,
         "observations": dict(
             zip(["weather", "route", "hotels", "restaurants", "attractions"], results)
-        )
+        ),
     }
 
 
@@ -53,7 +57,11 @@ def budget(s: State):
 
 def options(s, i):
     d = s["stops"][i * len(s["stops"]) // s["plan"].days]
-    spots = [] if d["id"] in restricted else d.get("spots", [])
+    spots = (
+        []
+        if d["id"] in restricted or d["id"] in s.get("held", [])
+        else d.get("spots", [])
+    )
     if i == s.get("replan"):
         spots = spots[1:] + spots[:1]
     return d, spots
@@ -99,10 +107,11 @@ def verify(s: State):
         d, spots = options(s, i)
         name = d["bn" if bn else "name"]
         items = []
-        if last != name and d["id"] not in restricted:
+        hold = d["id"] in restricted or d["id"] in s.get("held", [])
+        if last != name and not hold:
             items.append(t("Travel to ", "যাত্রা · ") + name + " · " + p.transport)
         last = name
-        if d["id"] in restricted:
+        if hold:
             items.append(
                 t(
                     "Hold plans until local access and permits are confirmed",

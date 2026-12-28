@@ -1,5 +1,6 @@
 ﻿"use client";
 import { useState } from "react";
+import Notices from "./Notices";
 import Link from "next/link";
 import { auth, api, useUI } from "./core";
 import { useQuery } from "@tanstack/react-query";
@@ -186,6 +187,7 @@ export function Admin() {
               {k} Â· {String(v)}
             </div>
           ))}
+          <Notices />
         </>
       ) : (
         error?.message || "Checking accessâ€¦"

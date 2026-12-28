@@ -25,6 +25,7 @@ from .domain import (
     settlements,
 )
 from .lodging import Stay, availability
+from .notices import router as notice_router
 from .workflow import planner
 
 
@@ -394,4 +395,5 @@ async def replan(id: str, day: int, revision: int, uid=Depends(quota)):
     return trip.report()
 
 
+api.include_router(notice_router)
 app.include_router(api)

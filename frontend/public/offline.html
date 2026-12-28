@@ -1,37 +1,126 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>VromonAI offline copies</title><style>body{font:16px/1.6 system-ui;color:#164837;max-width:740px;margin:auto;padding:22px;background:#f8faf7}article{background:white;padding:18px;margin:20px 0;border-radius:15px}button,a{color:#075f45;padding:8px}</style><h1>Offline copies</h1>Saved snapshots only. Live updates and navigation unavailable. <a href="/">Home</a><main></main><script>
-for(const key of Object.keys(localStorage).filter(k=>k.startsWith('offline-'))){
- const trip=JSON.parse(localStorage[key]),article=document.createElement('article')
- document.querySelector('main').append(article)
- function add(tag,text){const el=document.createElement(tag);el.textContent=text;article.append(el);return el}
- add('h2',trip.request.destinations.join(' → '));add('p','Estimate ৳'+trip.budgets[trip.tier].total)
- for(const day of trip.itinerary){add('b',day.date);add('p',day.activities.map(x=>x.title).join(' · '))}
- add('h3','Packing');for(const x of trip.packing)add('div',(x.done?'✓ ':'□ ')+x.title)
- const queue='expenses-'+trip.id
- if(trip.role!=='viewer'){
-  add('h3','Offline expenses')
-  add('p','Equal split only. When online, open Expenses to review and import.')
-  const form=add('form','')
-  for(const [name,label] of [['title','Expense'],['amount','BDT'],['payer','Paid by'],['shared','Shared with, separated by commas']]){
-   const field=document.createElement('input')
-   field.name=name;field.placeholder=label;field.required=true;field.maxLength=70
-   field.style.cssText='display:block;padding:10px;margin:8px 0;width:90%'
-   form.append(field)
-  }
-  const button=document.createElement('button');button.textContent='Queue expense';form.append(button)
-  const list=()=>JSON.parse(localStorage.getItem(queue)||'[]')
-  const render=x=>add('p',x.title+' · ৳'+x.amount/100+' · '+x.paid_by)
-  list().forEach(render)
-  form.onsubmit=e=>{
-   e.preventDefault()
-   const values=Object.fromEntries(new FormData(form))
-   const shared=values.shared.split(',').map(x=>x.trim())
-   if(!/^\d{1,8}(\.\d{1,2})?$/.test(values.amount)||!Number(values.amount)||shared.some(x=>!x)||new Set(shared).size!==shared.length)return alert('Check amount and names.')
-   const [whole,part='']=values.amount.split('.')
-   const x={title:values.title,amount:Number(whole)*100+Number(part.padEnd(2,'0')),paid_by:values.payer,shared,split:'Equal',category:'Other',weights:[],notes:'Offline entry',date:new Date(Date.now()+21600000).toISOString().slice(0,10)}
-   localStorage.setItem(queue,JSON.stringify([...list(),x]));render(x);form.reset()
-  }
-  add('a','Review online').href='/trips/'+encodeURIComponent(trip.id)+'/expenses'
- }
- add('button','Remove copy').onclick=()=>{if(localStorage.getItem(queue)&&!confirm('Discard queued expenses too?'))return;localStorage.removeItem(queue);localStorage.removeItem(key);article.remove()}
-}
-</script></html>
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>VromonAI offline copies</title
+  ><style>
+    body {
+      font: 16px/1.6 system-ui;
+      color: #164837;
+      max-width: 740px;
+      margin: auto;
+      padding: 22px;
+      background: #f8faf7;
+    }
+    article {
+      background: white;
+      padding: 18px;
+      margin: 20px 0;
+      border-radius: 15px;
+    }
+    button,
+    a {
+      color: #075f45;
+      padding: 8px;
+    }
+  </style>
+  <h1>Offline copies</h1>
+  Saved snapshots only. Live updates and navigation unavailable.
+  <a href="/">Home</a>
+  <main></main>
+  <script>
+    for (const key of Object.keys(localStorage).filter((k) =>
+      k.startsWith("offline-"),
+    )) {
+      const trip = JSON.parse(localStorage[key]),
+        article = document.createElement("article");
+      document.querySelector("main").append(article);
+      function add(tag, text) {
+        const el = document.createElement(tag);
+        el.textContent = text;
+        article.append(el);
+        return el;
+      }
+      add("h2", trip.request.destinations.join(" → "));
+      add("p", "Estimate ৳" + trip.budgets[trip.tier].total);
+      for (const day of trip.itinerary) {
+        add("b", day.date);
+        add("p", day.activities.map((x) => x.title).join(" · "));
+      }
+      add("h3", "Packing");
+      for (const x of trip.packing)
+        add("div", (x.done ? "✓ " : "□ ") + x.title);
+      const queue = "expenses-" + trip.id;
+      if (trip.role !== "viewer") {
+        add("h3", "Offline expenses");
+        add(
+          "p",
+          "Equal split only. When online, open Expenses to review and import.",
+        );
+        const form = add("form", "");
+        for (const [name, label] of [
+          ["title", "Expense"],
+          ["amount", "BDT"],
+          ["payer", "Paid by"],
+          ["shared", "Shared with, separated by commas"],
+        ]) {
+          const field = document.createElement("input");
+          field.name = name;
+          field.placeholder = label;
+          field.required = true;
+          field.maxLength = 70;
+          field.style.cssText =
+            "display:block;padding:10px;margin:8px 0;width:90%";
+          form.append(field);
+        }
+        const button = document.createElement("button");
+        button.textContent = "Queue expense";
+        form.append(button);
+        const list = () => JSON.parse(localStorage.getItem(queue) || "[]");
+        const render = (x) =>
+          add("p", x.title + " · ৳" + x.amount / 100 + " · " + x.paid_by);
+        list().forEach(render);
+        form.onsubmit = (e) => {
+          e.preventDefault();
+          const values = Object.fromEntries(new FormData(form));
+          const shared = values.shared.split(",").map((x) => x.trim());
+          if (
+            !/^\d{1,8}(\.\d{1,2})?$/.test(values.amount) ||
+            !Number(values.amount) ||
+            shared.some((x) => !x) ||
+            new Set(shared).size !== shared.length
+          )
+            return alert("Check amount and names.");
+          const [whole, part = ""] = values.amount.split(".");
+          const x = {
+            title: values.title,
+            amount: Number(whole) * 100 + Number(part.padEnd(2, "0")),
+            paid_by: values.payer,
+            shared,
+            split: "Equal",
+            category: "Other",
+            weights: [],
+            notes: "Offline entry",
+            date: new Date(Date.now() + 21600000).toISOString().slice(0, 10),
+          };
+          localStorage.setItem(queue, JSON.stringify([...list(), x]));
+          render(x);
+          form.reset();
+        };
+        add("a", "Review online").href =
+          "/trips/" + encodeURIComponent(trip.id) + "/expenses";
+      }
+      add("button", "Remove copy").onclick = () => {
+        if (
+          localStorage.getItem(queue) &&
+          !confirm("Discard queued expenses too?")
+        )
+          return;
+        localStorage.removeItem(queue);
+        localStorage.removeItem(key);
+        article.remove();
+      };
+    }
+  </script>
+</html>

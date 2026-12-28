@@ -85,3 +85,26 @@ def test_admin_session(c, monkeypatch):
     )
     monkeypatch.setattr(httpx.AsyncClient, "get", AsyncMock(return_value=resp))
     assert c.get("admin", headers={"Authorization": "Bearer test"}).json()["trips"] == 0
+    auth = {"Authorization": "Bearer test"}
+    notice = dict(
+        area="srimangal",
+        message="DEMO notice for tests only",
+        source_url="https://example.gov.bd/demo",
+        expires="2099-01-01",
+    )
+    assert c.post("admin/advisories", json=notice).status_code == 403
+    assert (
+        c.post(
+            "admin/advisories",
+            json={**notice, "source_url": "https://example.org"},
+            headers=auth,
+        ).status_code
+        == 422
+    )
+    assert c.post("admin/advisories", json=notice, headers=auth).status_code == 200
+    published = c.get("travel-advisories?id=srimangal").json()[0]
+    assert "Hold plans" in c.post("trips/generate", json=p).text
+    assert (
+        c.delete("admin/advisories/" + published["id"], headers=auth).status_code == 200
+    )
+    assert c.get("travel-advisories").json() == []

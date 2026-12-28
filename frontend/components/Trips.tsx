@@ -1,6 +1,7 @@
 "use client";
 import { useState, useEffect } from "react";
 import Link from "next/link";
+import Notices from "./Notices";
 import dynamic from "next/dynamic";
 import { useQuery } from "@tanstack/react-query";
 import { api, Trip, title, get, money, useText, useUI, supabase } from "./core";
@@ -364,6 +365,7 @@ export function Dashboard({
           )}
           {(overview || tab === "budget") && <Budget trip={trip} save={save} />}
           {(overview || tab === "weather") && <Weather id={d} />}
+          {overview && p.destinations.map((k) => <Notices key={k} id={k} />)}
         </div>
       </div>
     </>
