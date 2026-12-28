@@ -11,7 +11,7 @@ from fastapi.responses import JSONResponse, StreamingResponse
 from pydantic import BaseModel, Field
 from sqlalchemy import delete, func, select
 
-from . import providers
+from . import coins, providers
 from . import storage as store
 from .config import settings as cfg
 from .domain import (
@@ -67,7 +67,7 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=[cfg.frontend_url],
     allow_methods=["GET", "POST", "DELETE", "PATCH"],
-    allow_headers=["Authorization", "Content-Type"],
+    allow_headers=["Authorization", "Content-Type", "Idempotency-Key"],
 )
 
 
@@ -127,20 +127,37 @@ def geography(request: Request, parent: str | None = None):
     ]
 
 
-@api.post("/ai/generations")
-async def stream(p: RequestPlan, uid=Depends(quota)):
+@api.get("/coins")
+async def balance(uid=Depends(store.user)):
+    async with store.db.begin() as c:
+        return await coins.wallet(c, uid)
+
+
+@api.post("/ai/generations", dependencies=[Depends(quota)])
+async def stream(prepared=Depends(coins.prepare)):
+    p, generation, previous = prepared
+
     async def events():
+        if previous:
+            yield "data: " + json.dumps({"stage": "Saved", "trip": previous}) + "\n\n"
+            return
         try:
             async for chunk in planner.astream({"plan": p}, stream_mode="updates"):
                 for stage, data in chunk.items():
                     output = {"stage": stage}
                     if "report" in data:
-                        output["trip"] = data["report"]
+                        output["trip"] = await generation.finish(data["report"])
                     if data.get("research"):
                         output["research"] = data["research"]
                     if data.get("observations"):
                         output["observations"] = data["observations"]
                     yield "data: " + json.dumps(output) + "\n\n"
+        except HTTPException as exc:
+            yield (
+                "data: "
+                + json.dumps({"error": exc.detail, "status": exc.status_code})
+                + "\n\n"
+            )
         except Exception as exc:
             logging.error(
                 json.dumps(dict(event="planning_failed", error=type(exc).__name__))
@@ -152,12 +169,16 @@ async def stream(p: RequestPlan, uid=Depends(quota)):
     )
 
 
-@api.post("/trips/generate")
-async def generate(p: RequestPlan, uid=Depends(quota)):
+@api.post("/trips/generate", dependencies=[Depends(quota)])
+async def generate(prepared=Depends(coins.prepare)):
+    p, generation, previous = prepared
+    if previous:
+        return previous
     try:
-        return (await planner.ainvoke(dict(plan=p)))["report"]
+        report = (await planner.ainvoke(dict(plan=p)))["report"]
     except Exception:
         raise HTTPException(503, "Planning unavailable")
+    return await generation.finish(report)
 
 
 @api.post("/trips")

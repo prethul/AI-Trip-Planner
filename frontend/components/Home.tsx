@@ -10,9 +10,12 @@ import {
   Heart,
   Sparkles,
   Search,
+  Pause,
+  Play,
 } from "lucide-react";
 import { places, get, photos, areas, useText, useUI, Place, all } from "./core";
 import Planner from "./Planner";
+import Train from "./Train";
 import dynamic from "next/dynamic";
 export const GeoMap = dynamic(() => import("./Map"), {
   ssr: false,
@@ -68,13 +71,14 @@ export function Cards({ items }: { items: Place[] }) {
 export function Home() {
   const t = useText(),
     [i, set] = useState(0),
+    [paused, pause] = useState(false),
     d = slides[i];
   useEffect(() => {
-    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (!paused && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
       const timer = setTimeout(() => set((i + 1) % 4), 16000);
       return () => clearTimeout(timer);
     }
-  }, [i]);
+  }, [i, paused]);
   return (
     <>
       <section className="hero">
@@ -86,6 +90,7 @@ export function Home() {
           alt={d.name}
         />
         <div className="shade" />
+        <Train paused={paused} />
         <div className="wrap stage">
           <div className="intro">
             <span className="pill">
@@ -115,6 +120,17 @@ export function Home() {
               onClick={() => set((i + 3) % 4)}
             >
               <ChevronLeft />
+            </button>
+            <button
+              className="circle pause-motion"
+              aria-label={
+                paused
+                  ? t("Resume animations", "আবার চালান")
+                  : t("Pause animations", "অ্যানিমেশন থামান")
+              }
+              onClick={() => pause(!paused)}
+            >
+              {paused ? <Play size={15} /> : <Pause size={15} />}
             </button>
             <button
               className="circle"

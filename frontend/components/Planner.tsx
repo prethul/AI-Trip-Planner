@@ -23,12 +23,13 @@ import {
   url,
   useText,
   useUI,
-  api,
   today,
   money,
 } from "./core";
 import { GeoMap } from "./Home";
 import { z } from "zod";
+import { useQueryClient } from "@tanstack/react-query";
+import { useWallet, Wallet } from "./Coins";
 export function Location({
   value,
   choose,
@@ -134,6 +135,14 @@ export default function Planner({
     router = useRouter(),
     t = useText(),
     { bn, ai, demo } = useUI();
+  const wallet = useWallet(),
+    client = useQueryClient();
+  const pending = useRef<{ body: string; key: string } | null>(null);
+  const insufficient = wallet.data && wallet.data.balance < wallet.data.price;
+  const lowBalance = t(
+    "Not enough coins for another plan.",
+    "নতুন প্ল্যানের জন্য পর্যাপ্ত কয়েন নেই।",
+  );
   const [p, set] = useState<Plan>(() => {
       const base = defaults();
       if (destination === "student-trip")
@@ -207,6 +216,7 @@ export default function Planner({
     dialog.current?.showModal();
   }
   async function generate() {
+    if (abort.current) return;
     const ok = z
       .object({
         adults: z.number().int().min(1).max(50),
@@ -229,12 +239,19 @@ export default function Planner({
     msg("");
     abort.current = new AbortController();
     try {
+      const payload = JSON.stringify({ ...p, language: bn ? "bn" : "en" });
+      if (pending.current?.body !== payload)
+        pending.current = { body: payload, key: crypto.randomUUID() };
       const res = await fetch(url + "/ai/generations", {
         method: "POST",
-        headers: await headers(),
+        headers: {
+          ...(await headers()),
+          "Idempotency-Key": pending.current.key,
+        },
         signal: abort.current.signal,
-        body: JSON.stringify({ ...p, language: bn ? "bn" : "en" }),
+        body: payload,
       });
+      if (res.status === 402) throw Error(lowBalance);
       if (!res.ok || !res.body)
         throw Error(
           res.status === 401
@@ -243,7 +260,7 @@ export default function Planner({
         );
       const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
       let text = "",
-        trip: Trip | undefined,
+        trip: (Trip & { wallet: Wallet }) | undefined,
         research;
       while (true) {
         const part = await reader.read();
@@ -253,14 +270,16 @@ export default function Planner({
         text = chunks.pop()!;
         for (const c of chunks) {
           const e = JSON.parse(c.slice(6));
-          if (e.error) throw Error(e.error);
+          if (e.error) throw Error(e.status === 402 ? lowBalance : e.error);
           progress("✓ " + e.stage);
           if (e.trip) trip = e.trip;
           if (e.research) research = e.research;
         }
       }
-      if (!trip) throw Error("Incomplete response");
-      const saved = await api<Trip>("/trips", trip);
+      if (!trip?.id) throw Error("Incomplete response");
+      const saved = trip;
+      client.setQueryData(wallet.key, saved.wallet);
+      pending.current = null;
       if (research)
         sessionStorage.setItem(
           "research-" + saved.id,
@@ -273,6 +292,8 @@ export default function Planner({
         (e as Error).name === "AbortError" ? "Cancelled" : (e as Error).message,
       );
     } finally {
+      abort.current = null;
+      void client.invalidateQueries({ queryKey: wallet.key });
       progress("");
     }
   }
@@ -423,6 +444,24 @@ export default function Planner({
               : "Rule-based preview · AI unavailable"}{" "}
             · {t("Illustrative estimates only", "শুধু আনুমানিক হিসাব")}
           </p>
+          {wallet.data && (
+            <div className="coin-summary">
+              <b>
+                {wallet.data.simulated
+                  ? t("Demo coins", "ডেমো কয়েন")
+                  : t("Coins", "কয়েন")}{" "}
+                · {wallet.data.balance}
+              </b>
+              <span>
+                {t("Plan cost", "প্ল্যানের খরচ")} · {wallet.data.price}
+              </span>
+            </div>
+          )}
+          {insufficient && (
+            <p role="alert" className="warn">
+              {lowBalance}
+            </p>
+          )}
         </>
       )}
       {error && (
@@ -444,6 +483,7 @@ export default function Planner({
           )}
           <button
             className="btn ml-auto"
+            disabled={step === 4 && !!insufficient}
             onClick={() => (step === 4 ? generate() : go(step + 1))}
           >
             {step === 4

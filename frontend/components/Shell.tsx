@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useUI, useText, api, auth } from "./core";
+import { CoinBadge } from "./Coins";
 export function Brand() {
   return (
     <Link className="brand" href="/">
@@ -114,6 +115,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
             >
               {dark ? <Sun /> : <Moon />}
             </button>
+            <CoinBadge />
             <Link className="btn" href={email ? "/profile" : "/login"}>
               <UserRound size={17} />
               {email ? t("Profile", "প্রোফাইল") : t("Log in", "লগইন")}
