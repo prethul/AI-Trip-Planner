@@ -10,7 +10,7 @@ import {
   Navigation,
   X,
   ArrowRight,
-  ChevronDown,
+
 } from "lucide-react";
 import {
   all,
@@ -27,6 +27,8 @@ import {
   money,
 } from "./core";
 import { GeoMap } from "./Home";
+import TripPrompt from "./TripPrompt";
+import {WalletCards} from "lucide-react"
 import { z } from "zod";
 import { useQueryClient } from "@tanstack/react-query";
 import { useWallet, Wallet } from "./Coins";
@@ -173,6 +175,7 @@ export default function Planner({
     [step, go] = useState(0),
     [error, msg] = useState(""),
     [stage, progress] = useState(""),
+    [gpsNote,gpsMessage]=useState(""),[completed,mark]=useState<string[]>([]),
     abort = useRef<AbortController | null>(null);
   useEffect(() => {
     if (quick) set((v) => ({ ...v, start: today(1), end: today(3) }));
@@ -235,7 +238,7 @@ export default function Planner({
       return msg(
         "Choose 1–30 days from today, with at least one day per stop.",
       );
-    progress("Preparing…");
+    mark([]);progress("Preparing…");
     msg("");
     abort.current = new AbortController();
     try {
@@ -271,7 +274,7 @@ export default function Planner({
         for (const c of chunks) {
           const e = JSON.parse(c.slice(6));
           if (e.error) throw Error(e.status === 402 ? lowBalance : e.error);
-          progress("✓ " + e.stage);
+          mark(prev=>[...prev,e.stage]);progress("✓ " + e.stage);
           if (e.trip) trip = e.trip;
           if (e.research) research = e.research;
         }
@@ -309,6 +312,7 @@ export default function Planner({
           </button>
         )}
       </div>
+      {stage?<div className="progress-story"><Sparkles/><h2>{t("Building your journey","ভ্রমণ সাজাচ্ছি")}</h2><p>{values[0]} → {values[1]}</p><div className="skeleton"/>{["Destinations","Weather and local services","Travel research","Budget options","Itinerary","Validation"].map(name=><div key={name} className={completed.includes(name)?"done":""}>{completed.includes(name)?"✓ ":"○ "}{name}</div>)}</div>:<>
       <h2>{labels[step]}</h2>
       <div className="chips">
         {labels.map((l, i) => (
@@ -464,6 +468,7 @@ export default function Planner({
           )}
         </>
       )}
+      </>}
       {error && (
         <p className="warn" role="alert">
           {error}
@@ -500,26 +505,27 @@ export default function Planner({
   return quick ? (
     <>
       <div className="quick">
-        {[Navigation, MapPin, CalendarDays, Users].map((Icon, i) => (
-          <button className="quickfield" key={i} onClick={() => open(i)}>
-            <Icon size={22} />
-            <span>
-              <b>{labels[i]}</b>
-              <span>{values[i]}</span>
-            </span>
-            {i === 3 && <ChevronDown size={16} />}
-          </button>
-        ))}
-        <button className="btn" onClick={() => open(4)}>
-          <Sparkles size={20} />
-          {cta}
-        </button>
+        <div className="quick-origin"><button className="quickfield" onClick={()=>open(0)}><Navigation size={20}/><span><b>{labels[0]}</b><span>{values[0]}</span></span></button>
+        <button className="gps" aria-label="Detect current location" onClick={()=>{
+          const denied=()=>gpsMessage(t("Location unavailable. Select From to search manually.","অবস্থান পাওয়া যায়নি। লিখে খুঁজুন।"))
+          if(!navigator.geolocation)return denied()
+          gpsMessage(t("Locating…","খুঁজছি…"))
+          navigator.geolocation.getCurrentPosition(({coords:c})=>{
+          const d=nearest(c.latitude,c.longitude)
+          if(Math.hypot(d.lat-c.latitude,d.lon-c.longitude)>.7)return denied()
+          set(v=>({...v,origin:d.id}));gpsMessage(t("Nearest area","নিকটবর্তী এলাকা")+" · "+d.name)
+          },denied,{timeout:12000})
+        }}><LocateFixed size={16}/></button></div>
+        {[MapPin,CalendarDays,Users,WalletCards].map((Icon,i)=><button className="quickfield" key={i} onClick={()=>open(Math.min(3,i+1))}><Icon size={21}/><span><b>{i===3?t("Budget","বাজেট"):i===0?t("Destination","গন্তব্য"):labels[i+1]}</b><span>{i===3?money(p.budget):values[i+1]}</span></span></button>)}
+        <button className="btn" onClick={()=>open(4)}><Sparkles size={18}/>{t('Plan with AI','এআই প্ল্যান')}</button>
       </div>
+      {gpsNote&&<p className="px-6 pb-2" role="status">{gpsNote}</p>}
+      <TripPrompt plan={p} review={v=>{set(v);showDates(true);open(4)}}/>
       <dialog ref={dialog} onClose={() => abort.current?.abort()}>
         {body}
       </dialog>
     </>
   ) : (
-    <section className="panel narrow">{body}</section>
+    <section className="panel narrow planner-page"><TripPrompt plan={p} review={v=>{set(v);showDates(true);go(4)}}/>{body}</section>
   );
 }

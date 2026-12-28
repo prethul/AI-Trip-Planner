@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { all, get, dhaka, api, maps, useText, Plan, useUI } from "./core";
+import { all, get, dhaka, api, maps, useText, useUI } from "./core";
 import { Location } from "./Planner";
 import Offers from "./Offers";
 type Listing = {
@@ -333,85 +333,4 @@ export function Weather({ id }: { id: string }) {
     </section>
   );
 }
-export function Assistant({
-  plan,
-  apply,
-}: {
-  plan?: Plan;
-  apply?: (p: Plan) => void;
-}) {
-  const [text, set] = useState(""),
-    [messages, add] = useState<string[]>([]),
-    [proposal, offer] = useState<Plan>(),
-    [busy, wait] = useState(false),
-    { bn, ai } = useUI();
-  return (
-    <div className="panel stack">
-      <h2>{bn ? "এআই সহকারী" : "AI Assistant"}</h2>
-      {!ai && (
-        <p>
-          Gemini is unavailable. Configure the server key to enable
-          conversations.
-        </p>
-      )}
-      {messages.map((m, i) => (
-        <p key={i} className="line">
-          {m}
-        </p>
-      ))}
-      {proposal && apply && (
-        <button
-          onClick={() => {
-            apply(proposal);
-            offer(undefined);
-          }}
-        >
-          Apply ৳{proposal.budget} · {proposal.adults} adults
-        </button>
-      )}
-      <form
-        className="stack"
-        onSubmit={async (e) => {
-          e.preventDefault();
-          wait(true);
-          offer(undefined);
-          try {
-            const r = await api<{
-              reply: string;
-              budget?: number;
-              adults?: number;
-            }>("/ai/chat", {
-              question: [...messages.slice(-2), text].join("\n").slice(-1600),
-              language: bn ? "bn" : "en",
-              trip: plan,
-            });
-            add([...messages, text, r.reply]);
-            set("");
-            if (plan && (r.budget || r.adults))
-              offer({
-                ...plan,
-                budget: r.budget || plan.budget,
-                adults: r.adults || plan.adults,
-              });
-          } catch (e) {
-            add([...messages, (e as Error).message]);
-          } finally {
-            wait(false);
-          }
-        }}
-      >
-        <textarea
-          required
-          value={text}
-          disabled={!ai}
-          maxLength={1200}
-          onChange={(e) => set(e.target.value)}
-          placeholder="Ask in English or বাংলা…"
-        />
-        <button className="btn" disabled={!ai || busy}>
-          {busy ? "Thinking…" : "Send"}
-        </button>
-      </form>
-    </div>
-  );
-}
+export {Assistant} from "./Assistant"

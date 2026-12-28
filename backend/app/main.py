@@ -11,6 +11,7 @@ from fastapi.responses import JSONResponse, StreamingResponse
 from pydantic import BaseModel, Field
 from sqlalchemy import delete, func, select
 
+from . import experience
 from . import coins, providers
 from . import storage as store
 from .config import settings as cfg
@@ -345,6 +346,19 @@ class Question(BaseModel):
     language: Literal["en", "bn"] = "en"
     trip: RequestPlan | None = None
 
+
+@api.post("/ai/interpret",dependencies=[Depends(quota)])
+async def interpret(body:experience.Description):
+    return await experience.interpret(body)
+
+@api.post("/places/photo",dependencies=[Depends(store.user)])
+async def photo(body:experience.PhotoRequest):
+    return await experience.photo(body)
+
+@api.post("/ai/chat/stream",dependencies=[Depends(quota)])
+async def chat_stream(body:Question):
+    if not cfg.gemini_api_key:raise HTTPException(503,"Gemini is not configured.")
+    return StreamingResponse(experience.conversation(body),media_type="text/event-stream",headers={"X-Accel-Buffering":"no"})
 
 @api.post("/ai/chat")
 async def chat(body: Question, uid=Depends(quota)):

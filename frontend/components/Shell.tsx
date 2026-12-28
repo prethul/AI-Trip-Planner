@@ -71,13 +71,13 @@ export default function Shell({ children }: { children: React.ReactNode }) {
     return ()=>{window.removeEventListener("scroll",update);document.removeEventListener("pointerdown",dismiss);document.removeEventListener("keydown",escape)}
   },[])
   const links = [
-    ["/", t("Home", "???")],
-    ["/planner", t("AI Planner", "??? ?????????")],
-    ["/explore", t("Explore", "???? ?????")],
-    ["/hotels", t("Hotels", "?????")],
-    ["/transport", t("Transport", "??????")],
-    ["/trips", t("My Trips", "???? ?????")],
-    ["/assistant", t("AI Assistant", "??? ??????")],
+    ["/", t("Home", "হোম")],
+    ["/planner", t("AI Planner", "এআই প্ল্যানার")],
+    ["/explore", t("Explore", "ঘুরে দেখুন")],
+    ["/hotels", t("Hotels", "হোটেল")],
+    ["/transport", t("Transport", "পরিবহন")],
+    ["/trips", t("My Trips", "আমার ভ্রমণ")],
+    ["/assistant", t("AI Assistant", "এআই সহকারী")],
   ];
   return (
     <QueryClientProvider client={client}>
@@ -125,12 +125,12 @@ export default function Shell({ children }: { children: React.ReactNode }) {
             </button>
             <CoinBadge />
             <div className="account-menu">
-              <button className="profile-toggle" aria-label={t("Account","??????????")} aria-expanded={menu} onClick={()=>{profile(!menu);set(false)}}><UserRound size={19}/><span>{email?t("Profile","????????"):t("Log in","????")}</span><ChevronDown size={14}/></button>
+              <button className="profile-toggle" aria-label={t("Account","অ্যাকাউন্ট")} aria-expanded={menu} onClick={()=>{profile(!menu);set(false)}}><UserRound size={19}/><span>{email?t("Profile","প্রোফাইল"):t("Log in","লগইন")}</span><ChevronDown size={14}/></button>
               {menu&&<div className="account-links" onClick={()=>profile(false)}>
-              <Link href={email?'/profile':'/login'}>{email?<CircleUserRound/>:<LogIn/>}{email?email:t('Log in','????')}</Link>
-              {!email&&<Link href="/register"><UserRound/>{t('Create account','?????????? ?????')}</Link>}
-              <Link href="/favorites"><Heart/>{t('Favorites','??????? ??????')}</Link>
-              <Link href="/assistant"><Sparkles/>{t('AI Assistant','??? ??????')}</Link>
+              <Link href={email?'/profile':'/login'}>{email?<CircleUserRound/>:<LogIn/>}{email?email:t('Log in','লগইন')}</Link>
+              {!email&&<Link href="/register"><UserRound/>{t('Create account','অ্যাকাউন্ট খুলুন')}</Link>}
+              <Link href="/favorites"><Heart/>{t('Favorites','পছন্দের জায়গা')}</Link>
+              <Link href="/assistant"><Sparkles/>{t('AI Assistant','এআই সহকারী')}</Link>
               {email&&<Link href="/settings"><Settings/>Settings</Link>}
               </div>}
             </div>

@@ -93,7 +93,7 @@ export default function Pages({ path }: { path: string[] }) {
             </p>
             {[
               ["Sajek Valley 00.jpg", "Ahnaf010"],
-["Bandarban Bangladesh.jpg","RafidAlvi"],["Rangamati kaptai lake.jpg","Ferdous"],["The Sundarbans Mangrove Forest.jpg","MAhmadS17"],["Sonargaon panam city.jpg","?????? ??????"],["Tanguar Haor Houseboat.jpg","Ahnaf Tahmid Manan"],["Sylhet Keen Bridge.jpg","Ahbab999"],["Kaptai Lake of Rangamati.jpg","Mahjuja Islam"],["Kuakata beach.jpg","Sparkle24"],
+["Bandarban Bangladesh.jpg","RafidAlvi"],["Rangamati kaptai lake.jpg","Ferdous"],["The Sundarbans Mangrove Forest.jpg","MAhmadS17"],["Sonargaon panam city.jpg","সাবিনা আক্তার"],["Tanguar Haor Houseboat.jpg","Ahnaf Tahmid Manan"],["Sylhet Keen Bridge.jpg","Ahbab999"],["Kaptai Lake of Rangamati.jpg","Mahjuja Islam"],["Kuakata beach.jpg","Sparkle24"],
               ["Sreemangal tea garden 2017-08-20.jpg", "Mar11"],
               ["Tea garden , shrimangal.jpg", "Asikul Islam Himel"],
               ["Cox's Bazar Sea Beach Sunset.jpg", "Prashun12"],

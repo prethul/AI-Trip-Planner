@@ -4,15 +4,16 @@ import { get, nearest } from "./core";
 import L from "leaflet";
 export default function GeoMap({
   ids,
-  onPick,
+  onPick,active,onSelect,
 }: {
-  ids: string[];
+  ids: string[];active?:string;onSelect?:(id:string)=>void;
   onPick?: (id: string) => void;
 }) {
   const ref = useRef<HTMLDivElement>(null),
     map = useRef<L.Map | null>(null),
     [tracking, set] = useState(false),
     [error, msg] = useState("");
+  const [unavailable,tiles]=useState(false)
   const key = ids.join(",");
   useEffect(() => {
     const m = L.map(ref.current!, { scrollWheelZoom: false });
@@ -21,21 +22,17 @@ export default function GeoMap({
       attribution:
         '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
       maxZoom: 18,
-    }).addTo(m);
+    }).on("tileerror",()=>tiles(true)).addTo(m);
     const points = key.split(",").map((id) => {
       const d = get(id),
         p = L.latLng(d.lat, d.lon);
       const a = document.createElement("a");
       a.href = "/destinations/" + d.id;
       a.textContent = d.name;
-      L.circleMarker(p, {
-        radius: 9,
-        color: "white",
-        fillColor: "#047655",
-        fillOpacity: 1,
-      })
-        .bindPopup(a)
-        .addTo(m);
+      const marker=L.marker(p,{title:d.name,icon:L.divIcon({className:"landmark-pin",iconSize:[26,32],iconAnchor:[13,32],html:'<span></span>'})}).addTo(m)
+      marker.getElement()?.setAttribute("data-place",id)
+      if(onSelect)marker.on("click",()=>onSelect(id))
+      else marker.bindPopup(a)
       return p;
     });
     m.fitBounds(L.latLngBounds(points), { maxZoom: 12, padding: [25, 25] });
@@ -45,7 +42,13 @@ export default function GeoMap({
       m.remove();
       map.current = null;
     };
-  }, [key, onPick]);
+  }, [key, onPick,onSelect]);
+  useEffect(()=>{
+   if(!active||!map.current)return
+   const m=map.current,d=get(active)
+   m.getContainer().querySelectorAll<HTMLElement>("[data-place]").forEach(el=>el.classList.toggle("active-pin",el.dataset.place===active))
+   m.panInside([d.lat,d.lon],{padding:[45,45],animate:!matchMedia("(prefers-reduced-motion: reduce)").matches})
+  },[active,key]);
   useEffect(() => {
     if (!tracking || !map.current) return;
     const m = map.current;
@@ -83,7 +86,7 @@ export default function GeoMap({
         <button onClick={() => ref.current?.requestFullscreen()}>
           Fullscreen
         </button>
-        {error}
+        {error}{unavailable&&<p>Some map tiles are unavailable. <a href={"https://www.google.com/maps/search/?api=1&query="+get(active||ids[0]).lat+","+get(active||ids[0]).lon}>Open in Google Maps ↗</a></p>}
       </div>
     </div>
   );

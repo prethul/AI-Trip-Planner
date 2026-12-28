@@ -11,15 +11,15 @@ export const GeoMap=dynamic(()=>import("./Map"),{ssr:false,loading:()=><div clas
 const slides=["sajek-valley","tanguar-haor","srimangal","coxs-bazar"].map(get)
 const featured=["kuakata","srimangal","tanguar-haor","coxs-bazar","sonargaon"].map(get)
 const categories=[
- ["All","??",LayoutGrid,""],
- ["Beaches","??????????",Waves,"coxs-bazar kuakata saint-martins-island"],
- ["Mountains","??????",Mountain,"sajek-valley bandarban sitakunda"],
- ["Tea gardens","?? ?????",Leaf,"srimangal sylhet"],
- ["Rivers & haors","??? ? ????",Sailboat,"tanguar-haor rangamati kaptai nikli-haor jaflong"],
- ["History","??????",Landmark,"sonargaon paharpur mahasthangarh bagerhat"],
- ["Forests","??",Trees,"sundarbans ratargul"],
- ["Weekends","??????????",CalendarDays,"sonargaon srimangal kuakata"],
- ["Hidden gems","????? ???????",Gem,"bisnakandi nikli-haor tanguar-haor"]
+ ["All","সব",LayoutGrid,""],
+ ["Beaches","সমুদ্রসৈকত",Waves,"coxs-bazar kuakata saint-martins-island"],
+ ["Mountains","পাহাড়",Mountain,"sajek-valley bandarban sitakunda"],
+ ["Tea gardens","চা বাগান",Leaf,"srimangal sylhet"],
+ ["Rivers & haors","নদী ও হাওর",Sailboat,"tanguar-haor rangamati kaptai nikli-haor jaflong"],
+ ["History","ইতিহাস",Landmark,"sonargaon paharpur mahasthangarh bagerhat"],
+ ["Forests","বন",Trees,"sundarbans ratargul"],
+ ["Weekends","সপ্তাহান্ত",CalendarDays,"sonargaon srimangal kuakata"],
+ ["Hidden gems","অচেনা গন্তব্য",Gem,"bisnakandi nikli-haor tanguar-haor"]
 ] as const
 function matches(d:Place,i:number){return !i||categories[i][3].split(" ").includes(d.id)}
 function Categories({value,onChange}:{value:number;onChange:(i:number)=>void}){
@@ -33,7 +33,7 @@ export function Cards({items}:{items:Place[]}){
  return <article key={d.id} className={"postcard"+(photos[d.id]?"":" text-only")}>
  <Link href={"/destinations/"+d.id}>
  {photos[d.id]&&<img loading="lazy" src={["srimangal","sajek-valley","jaflong"].includes(d.id)?"/"+d.id+"-small.webp":photos[d.id]} alt={d.name} style={{viewTransitionName:"photo-"+d.id}}/>}
- <div className="card-words"><span><MapPin size={15}/>{t(district.name,district.bn)} ? {d.kind||d.type}</span><h3>{t(d.name,d.bn)} <ArrowUpRight size={21}/></h3></div></Link>
+ <div className="card-words"><span><MapPin size={15}/>{t(district.name,district.bn)} · {d.kind||d.type}</span><h3>{t(d.name,d.bn)} <ArrowUpRight size={21}/></h3></div></Link>
  <button className="save-place" aria-label={"Favorite "+d.name} aria-pressed={liked} onClick={()=>{const favorites=liked?likes.filter(k=>k!==d.id):[...likes,d.id];localStorage.likes=JSON.stringify(favorites);useUI.setState({favorites})}}><Heart size={18} fill={liked?"#ffae74":"none"}/></button>
  {photos[d.id]&&<button className="enlarge" aria-label={"Preview "+d.name} onClick={()=>{pick(d);modal.current?.showModal()}}><Expand size={17}/></button>}</article>})}</div>
  <dialog ref={modal} className="preview">{preview&&<><img src={photos[preview.id]} alt={preview.name}/><button className="circle" aria-label="Close" onClick={()=>modal.current?.close()}><X/></button><Link href={"/destinations/"+preview.id}>{t(preview.name,preview.bn)} <ArrowUpRight/></Link></>}</dialog></>
@@ -43,18 +43,18 @@ export function Home(){
  const {scrollY}=useScroll(),y=useTransform(scrollY,[0,800],[0,110])
  const [selected,select]=useState("sajek-valley"),active=get(selected)
  useEffect(()=>{if(!reduce&&!paused){const timer=setTimeout(()=>set((i+1)%slides.length),13000);return ()=>clearTimeout(timer)}},[i,paused,reduce])
- return <>
+ return (<>
  <section className="cover">
  <motion.div className="backdrop-scene" style={{y:reduce?0:y}}>
  {slides.map((s,j)=><img key={s.id} className={i===j?"in-view":""} fetchPriority={j===0?"high":"low"} src={photos[s.id]} srcSet={["sajek-valley","srimangal"].includes(s.id)?"/"+s.id+"-small.webp 920w, "+photos[s.id]+" 1900w":undefined} sizes="100vw" alt={s.name} aria-hidden={j!==i} style={{objectPosition:s.id==="sajek-valley"?"center 76%":"center 64%",animationPlayState:paused?"paused":"running"}}/>)}
  </motion.div><div className="veil"/>
  <div className="wrap cover-inner">
  <div className="story">
- <div className="kicker"><span/>{t("Your AI travel companion","????? ??? ??????????")}</div>
- <h1>{t("Bangladesh is waiting.","???????? ??????????")}<br/><em>{t("Where will you go next?","???? ?????? ??????")}</em></h1>
+ <div className="kicker"><span/>{t("Your AI travel companion","আপনার এআই ভ্রমণসঙ্গী")}</div>
+ <h1>{t("Bangladesh is waiting.","বাংলাদেশ অপেক্ষায়।")}<br/><em>{t("Where will you go next?","এবার কোথায় যাবেন?")}</em></h1>
  <div className="hero-actions">
- <Link href="/planner" className="journey">{t("Plan My Journey","????? ????????? ????")}<ArrowRight size={19}/></Link>
- <Link href="/explore"><Compass size={19}/>{t("Explore Bangladesh","???????? ???? ?????")}</Link></div>
+ <Link href="/planner" className="journey">{t("Plan My Journey","ভ্রমণ পরিকল্পনা করুন")}<ArrowRight size={19}/></Link>
+ <Link href="/explore"><Compass size={19}/>{t("Explore Bangladesh","বাংলাদেশ ঘুরে দেখুন")}</Link></div>
  </div>
  <div className="gallery">
  <Link href={"/destinations/"+d.id} key={i}><MapPin size={17}/>{t(d.name,d.bn)}, {t(get(d.parent!).name,get(d.parent!).bn)}</Link>
@@ -67,8 +67,8 @@ export function Home(){
  </div></section>
  <div className="wrap booking"><Planner quick/></div>
  <section className="wrap guide">
- <div className="row"><div><small>{t("The destination guide","??????? ??????????")}</small><h2>{t("Explore Bangladesh","???? ????? ????????")}</h2></div>
- <Link href="/explore" className="more">{t("View all destinations","?? ???????")} <ArrowUpRight size={18}/></Link></div>
+ <div className="row"><div><small>{t("The destination guide","গন্তব্য নির্দেশিকা")}</small><h2>{t("Explore Bangladesh","ঘুরে দেখুন বাংলাদেশ")}</h2></div>
+ <Link href="/explore" className="more">{t("View all destinations","সব গন্তব্য")} <ArrowUpRight size={18}/></Link></div>
  <Categories value={category} onChange={filter}/>
  <Cards items={category?places.filter(d=>matches(d,category)):featured}/>
  </section>
@@ -131,8 +131,8 @@ export function Home(){
             ))}
         </div>
         <div className="atlas"><GeoMap ids={places.map(p=>p.id)} active={selected} onSelect={select}/>
-        <div className="atlas-detail" key={selected}>{photos[selected]&&<img loading="lazy" src={photos[selected]} alt={active.name}/>}<small>{active.kind} ? {get(active.parent!).name}</small><h3>{t(active.name,active.bn)}</h3><p>{active.spots?.join(" ? ")}</p>
-        <Link className="more" href={"/destinations/"+selected}>{t("Destination guide","?????????")} <ArrowUpRight size={18}/></Link></div></div>
+        <div className="atlas-detail" key={selected}>{photos[selected]&&<img loading="lazy" src={photos[selected]} alt={active.name}/>}<small>{active.kind} · {get(active.parent!).name}</small><h3>{t(active.name,active.bn)}</h3><p>{active.spots?.join(" · ")}</p>
+        <Link className="more" href={"/destinations/"+selected}>{t("Destination guide","বিস্তারিত")} <ArrowUpRight size={18}/></Link></div></div>
         <div className="places-strip">{places.map(p=><button key={p.id} aria-pressed={p.id===selected} onClick={()=>select(p.id)}>{t(p.name,p.bn)}</button>)}</div>
       </motion.section>
     </>

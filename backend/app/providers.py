@@ -70,7 +70,7 @@ async def search(d, kind, radius=10000):
                 )
             ),
         ),
-        "places.id,places.displayName,places.formattedAddress,places.location,places.rating,places.userRatingCount,places.nationalPhoneNumber,places.googleMapsUri,places.websiteUri,places.currentOpeningHours,places.attributions",
+        "places.id,places.displayName,places.formattedAddress,places.location,places.rating,places.userRatingCount,places.nationalPhoneNumber,places.googleMapsUri,places.websiteUri,places.currentOpeningHours,places.attributions,places.photos,places.parkingOptions,places.accessibilityOptions",
     )
 
 
@@ -91,7 +91,7 @@ async def route(origin, d, mode="DRIVE"):
             travelMode=mode,
             computeAlternativeRoutes=True,
         ),
-        "routes.distanceMeters,routes.duration,routes.warnings",
+        "routes.distanceMeters,routes.duration,routes.warnings,routes.polyline.encodedPolyline",
     )
 
 

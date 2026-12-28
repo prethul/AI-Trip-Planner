@@ -1,4 +1,4 @@
-﻿import { test, expect } from "@playwright/test";
+import { test, expect } from "@playwright/test";
 for (const width of [390, 1440]) {
   test("Plan and edit " + width, async ({ page, context }) => {
     await page.setViewportSize({ width, height: 900 });
@@ -8,7 +8,7 @@ for (const width of [390, 1440]) {
     await page.locator(".coin-badge").click();
     await expect(page.getByRole("dialog")).toContainText("Welcome bonus");
     await page.keyboard.press("Escape");
-    await expect(page.locator("h1")).toContainText("Discover Bangladesh");
+    await expect(page.locator("h1")).toContainText("Bangladesh is waiting.");
     await expect
       .poll(() => page.evaluate(() => document.documentElement.scrollWidth))
       .toBeLessThanOrEqual(width);
@@ -19,7 +19,7 @@ for (const width of [390, 1440]) {
     await expect(
       page.getByRole("button", { name: "Favorite Srimangal" }),
     ).toHaveAttribute("aria-pressed", "true");
-    await page.getByRole("button", { name: "Generate My AI Trip" }).click();
+    await page.getByRole("button", { name: "Plan with AI" }).click();
     const dialog = page.getByRole("dialog");
     await dialog.getByRole("button", { name: "From", exact: true }).click();
     await context.grantPermissions([]);
