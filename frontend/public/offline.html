@@ -1,0 +1,11 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>VromonAI offline copies</title><style>body{font:16px/1.6 system-ui;color:#164837;max-width:740px;margin:auto;padding:22px;background:#f8faf7}article{background:white;padding:18px;margin:20px 0;border-radius:15px}button,a{color:#075f45;padding:8px}</style><h1>Offline copies</h1>Saved snapshots only. Live updates and navigation unavailable. <a href="/">Home</a><main></main><script>
+for(const key of Object.keys(localStorage).filter(k=>k.startsWith('offline-'))){
+ const trip=JSON.parse(localStorage[key]),article=document.createElement('article')
+ document.querySelector('main').append(article)
+ function add(tag,text){const el=document.createElement(tag);el.textContent=text;article.append(el);return el}
+ add('h2',trip.request.destinations.join(' → '));add('p','Estimate ৳'+trip.budgets[trip.tier].total)
+ for(const day of trip.itinerary){add('b',day.date);add('p',day.activities.map(x=>x.title).join(' · '))}
+ add('h3','Packing');for(const x of trip.packing)add('div',(x.done?'✓ ':'□ ')+x.title)
+ add('button','Remove copy').onclick=()=>{localStorage.removeItem(key);article.remove()}
+}
+</script></html>
