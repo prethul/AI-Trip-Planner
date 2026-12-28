@@ -352,4 +352,25 @@ async def admin(info=Depends(store.identity)):
     )
 
 
+@api.post("/trips/{id}/replan")
+async def replan(id:str,day:int,revision:int,uid=Depends(quota)):
+    """Return an unsaved proposal. The same optimistic revision check applies on PATCH."""
+    async with store.db.connect() as c:
+        saved=await store.read(c,id,uid,("owner","editor"))
+    if saved["revision"]!=revision:raise HTTPException(409,"Refresh before replanning")
+    trip=Trip.model_validate(saved)
+    if not 0<=day<len(trip.itinerary):raise HTTPException(422,"Invalid day")
+    try:
+        result=await planner.ainvoke({"plan":trip.request,"replan":day})
+    except Exception:
+        raise HTTPException(503,"Replanning unavailable")
+    locked=[(i,x) for i,x in enumerate(trip.itinerary[day].activities) if x.locked]
+    other={x.title for i,d in enumerate(trip.itinerary) if i!=day for x in d.activities}
+    spots={spot for d in places for spot in d["spots"]}
+    items=[x for x in Trip.model_validate(result["report"]).itinerary[day].activities if x.title not in (other & spots) and x.title not in {v.title for _,v in locked}]
+    items=items[:18-len(locked)]
+    for i,x in locked:items.insert(i,x)
+    trip.itinerary[day].activities=items
+    return trip.report()
+
 app.include_router(api)

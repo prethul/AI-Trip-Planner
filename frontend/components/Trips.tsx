@@ -3,7 +3,7 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import { useQuery } from "@tanstack/react-query";
-import { api, Trip, title, get, money, useText, useUI } from "./core";
+import { api, Trip, title, get, money, useText, useUI, supabase } from "./core";
 import { GeoMap } from "./Home";
 import { Assistant, Services, Weather } from "./Services";
 import { Checklist, Itinerary } from "./Itinerary";
@@ -194,8 +194,12 @@ export function Dashboard({
       })
       .catch((e) => msg(e.message));
     show(JSON.parse(sessionStorage.getItem("research-" + id) || "null"));
+    const live=supabase?.channel('trip-'+id).on('postgres_changes',{event:'UPDATE',schema:'public',table:'trips',filter:'id=eq.'+id},()=>{
+      api<Trip>(path).then(fresh=>{if(alive)set(current=>current&&current.revision>=fresh.revision?current:fresh)}).catch(e=>msg(e.message))
+    }).subscribe()
     return () => {
       alive = false;
+      if(live)supabase?.removeChannel(live)
     };
   }, [path, id]);
   if (!trip) return <p>{notice || "Loading trip…"}</p>;
@@ -257,7 +261,7 @@ export function Dashboard({
             {k}
           </Link>
         ))}
-        {prev && <button onClick={() => save(prev)}>Undo</button>}
+        {prev && prev.revision===trip.revision-1 && <button onClick={() => save(prev)}>Undo</button>}
       </div>
       {notice && (
         <p role="alert" className="warn">

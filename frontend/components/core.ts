@@ -38,7 +38,8 @@ export const url =
   process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000/api/v1";
 const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
   host = process.env.NEXT_PUBLIC_SUPABASE_URL;
-export const auth = key && host ? createClient(host, key).auth : null;
+export const supabase = key && host ? createClient(host,key) : null;
+export const auth = supabase?.auth;
 export async function headers() {
   let token = (await auth?.getSession())?.data.session?.access_token;
   if (!token) {

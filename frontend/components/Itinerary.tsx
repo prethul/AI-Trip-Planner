@@ -1,15 +1,17 @@
 "use client";
-import { useRef } from "react";
-import { Trip, useText } from "./core";
+import { useRef,useState } from "react";
+import { api,Trip, useText } from "./core";
 import { GripVertical, Lock, Unlock, X } from "lucide-react";
 type Props = { trip: Trip; save: (t: Trip) => void };
 export function Itinerary({ trip, save }: Props) {
+  const [working,setWorking]=useState(-1),[error,msg]=useState('')
   const drag = useRef(-1),
     t = useText(),
     edit = trip.role !== "viewer";
   return (
     <section className="panel stack">
       <small>{t("Daily itinerary", "প্রতিদিনের পরিকল্পনা")}</small>
+      {error&&<p role="alert">{error}</p>}
       {trip.itinerary.map((day, i) => {
         const items = day.activities;
         function update(next: typeof items) {
@@ -38,6 +40,14 @@ export function Itinerary({ trip, save }: Props) {
             <summary>
               {t("Day", "দিন")} {i + 1} · {day.date}
             </summary>
+            {edit&&<button disabled={working!==-1} onClick={async()=>{
+              if(!confirm('Replace unlocked activities for this day?'))return
+              msg('');setWorking(i)
+              try{
+                const next=await api<Trip>('/trips/'+trip.id+'/replan?day='+i+'&revision='+trip.revision,{})
+                save(next)
+              }catch(e){msg((e as Error).message)}finally{setWorking(-1)}
+            }}>{working===i?'Planning…':t('Replan day','নতুন করে সাজান')}</button>}
             {items.map((x, j) => (
               <div
                 key={j}
