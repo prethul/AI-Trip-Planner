@@ -26,9 +26,18 @@ export default function Expenses({
   const [split, set] = useState("Equal"),
     [error, msg] = useState("");
   const spent = trip.expenses.reduce((a, e) => a + e.amount, 0);
+  const key='expenses-'+trip.id
+  const [queued,update]=useState<Trip['expenses']>(()=>JSON.parse(localStorage.getItem(key)||'[]'))
+  function clear(){localStorage.removeItem(key);update([])}
   return (
     <section className="panel stack">
       <small>Expenses</small>
+      {queued.length>0&&trip.role!=='viewer'&&<div className="panel stack">
+        <h3>Queued on this device</h3>
+        {queued.map((x,i)=><p key={i}>{x.date} · {x.title} · {money(x.amount/100)} · {x.paid_by} for {x.shared.join(', ')}</p>)}
+        <button onClick={async()=>{if(await save({...trip,expenses:[...trip.expenses,...queued]}))clear()}}>Import queued expenses</button>
+        <button onClick={()=>{if(confirm('Discard queued expenses?'))clear()}}>Discard queue</button>
+      </div>}
       <h2>{money(spent / 100)} spent</h2>
       <p>
         {money(trip.budgets[trip.tier].total - spent / 100)} left against
