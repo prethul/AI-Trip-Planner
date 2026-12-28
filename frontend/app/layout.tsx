@@ -2,7 +2,10 @@ import "@fontsource-variable/manrope";
 import "@fontsource/hind-siliguri/400.css";
 import "@fontsource/hind-siliguri/600.css";
 import "leaflet/dist/leaflet.css";
+import "@fontsource-variable/playfair-display";
+import "@fontsource-variable/playfair-display/wght-italic.css";
 import "./globals.css";
+import "./editorial.css";
 import Shell from "../components/Shell";
 export const metadata = {
   title: "VromonAI · Discover Bangladesh",

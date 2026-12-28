@@ -4,6 +4,10 @@ for (const width of [390, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/");
     await page.locator("html[data-theme]").waitFor();
+    await expect(page.locator(".coin-badge")).toHaveText("500");
+    await page.locator(".coin-badge").click();
+    await expect(page.getByRole("dialog")).toContainText("Welcome bonus");
+    await page.keyboard.press("Escape");
     await expect(page.locator("h1")).toContainText("Discover Bangladesh");
     await expect
       .poll(() => page.evaluate(() => document.documentElement.scrollWidth))
@@ -33,6 +37,7 @@ for (const width of [390, 1440]) {
     await dialog.getByLabel("Budget (BDT)").fill("200");
     await dialog.getByText("Continue").click();
     await dialog.getByText("Generate demo trip").click();
+    await expect(page.locator(".coin-badge")).toHaveText("400",{timeout:45000});
     await expect(page.getByText("Daily itinerary")).toBeVisible({
       timeout: 45000,
     });
@@ -47,6 +52,7 @@ for (const width of [390, 1440]) {
     await item.press("Enter");
     await expect(page.getByText("Hat", { exact: true })).toBeVisible();
     await page.reload();
+    await expect(page.locator(".coin-badge")).toHaveText("400");
     await expect(page.getByText("Hat", { exact: true })).toBeVisible();
     await page.getByText("Save offline copy").click();
     await page.getByText("Offline copies", { exact: true }).click();

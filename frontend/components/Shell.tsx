@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useUI, useText, api, auth } from "./core";
+import { ChevronDown, Heart, LogIn, Settings, CircleUserRound } from "lucide-react";
 import { CoinBadge } from "./Coins";
 export function Brand() {
   return (
@@ -28,7 +29,7 @@ export function Brand() {
 }
 export default function Shell({ children }: { children: React.ReactNode }) {
   const path = usePathname(),
-    [open, set] = useState(false),
+    [open, set] = useState(false),[solid,scroll]=useState(false),[menu,profile]=useState(false),
     { dark, bn, email, demo } = useUI(),
     t = useText(),
     [client] = useState(
@@ -56,38 +57,45 @@ export default function Shell({ children }: { children: React.ReactNode }) {
     return () => sub?.data.subscription.unsubscribe();
   }, []);
   useEffect(() => {
-    set(false);
+    set(false);profile(false);
   }, [path]);
   useEffect(() => {
     document.documentElement.dataset.theme = dark ? "dark" : "light";
     document.documentElement.lang = bn ? "bn" : "en";
   }, [dark, bn]);
+  useEffect(()=>{
+    const update=()=>scroll(window.scrollY>44)
+    const dismiss=(e:Event)=>{if(!(e.target as Element).closest("header")){profile(false);set(false)}}
+    const escape=(e:KeyboardEvent)=>{if(e.key==="Escape"){profile(false);set(false)}}
+    update();window.addEventListener("scroll",update,{passive:true});document.addEventListener("pointerdown",dismiss);document.addEventListener("keydown",escape)
+    return ()=>{window.removeEventListener("scroll",update);document.removeEventListener("pointerdown",dismiss);document.removeEventListener("keydown",escape)}
+  },[])
   const links = [
-    ["/", t("Home", "হোম")],
-    ["/planner", t("AI Trip Planner", "এআই প্ল্যানার")],
-    ["/explore", t("Explore", "ঘুরে দেখুন")],
-    ["/hotels", t("Hotels", "হোটেল")],
-    ["/transport", t("Transport", "পরিবহন")],
-    ["/trips", t("My Trips", "আমার ভ্রমণ")],
-    ["/assistant", t("AI Assistant", "এআই সহকারী")],
+    ["/", t("Home", "???")],
+    ["/planner", t("AI Planner", "??? ?????????")],
+    ["/explore", t("Explore", "???? ?????")],
+    ["/hotels", t("Hotels", "?????")],
+    ["/transport", t("Transport", "??????")],
+    ["/trips", t("My Trips", "???? ?????")],
+    ["/assistant", t("AI Assistant", "??? ??????")],
   ];
   return (
     <QueryClientProvider client={client}>
-      <header>
+      <header className={path==='/'&&!solid&&!open?'floating':''}>
         <div className="wrap bar">
           <Brand />
           <nav className={open ? "shown" : ""}>
-            {links.map(([href, text], i) => (
+            {[2,1,3,4,5,6].map((i) => {const [href,text]=links[i];return (
               <Link
                 key={href}
                 className={path === href ? "active" : ""}
                 href={href}
                 onClick={() => set(false)}
               >
-                {i === 6 && <Sparkles size={16} />}
+                {i === 1 && <Sparkles size={16} />}
                 {text}
               </Link>
-            ))}
+            )})}
             <Link
               className="mobile-account"
               href={email ? "/profile" : "/login"}
@@ -116,21 +124,27 @@ export default function Shell({ children }: { children: React.ReactNode }) {
               {dark ? <Sun /> : <Moon />}
             </button>
             <CoinBadge />
-            <Link className="btn" href={email ? "/profile" : "/login"}>
-              <UserRound size={17} />
-              {email ? t("Profile", "প্রোফাইল") : t("Log in", "লগইন")}
-            </Link>
+            <div className="account-menu">
+              <button className="profile-toggle" aria-label={t("Account","??????????")} aria-expanded={menu} onClick={()=>{profile(!menu);set(false)}}><UserRound size={19}/><span>{email?t("Profile","????????"):t("Log in","????")}</span><ChevronDown size={14}/></button>
+              {menu&&<div className="account-links" onClick={()=>profile(false)}>
+              <Link href={email?'/profile':'/login'}>{email?<CircleUserRound/>:<LogIn/>}{email?email:t('Log in','????')}</Link>
+              {!email&&<Link href="/register"><UserRound/>{t('Create account','?????????? ?????')}</Link>}
+              <Link href="/favorites"><Heart/>{t('Favorites','??????? ??????')}</Link>
+              <Link href="/assistant"><Sparkles/>{t('AI Assistant','??? ??????')}</Link>
+              {email&&<Link href="/settings"><Settings/>Settings</Link>}
+              </div>}
+            </div>
             <button
               className="hamb"
               aria-label="Menu"
-              onClick={() => set(!open)}
+              aria-expanded={open} onClick={() => {profile(false);set(!open)}}
             >
               {open ? <X /> : <Menu />}
             </button>
           </div>
         </div>
       </header>
-      <main>{children}</main>
+      <main className={path==="/"?"landing":"inside"}>{children}</main>
       <footer>
         <div className="wrap flex flex-wrap items-center gap-5">
           <Brand />

@@ -18,6 +18,14 @@ The trips table owns a validated JSON document and monotonic revision. An optimi
 
 Divisions contain districts, districts contain upazilas and destinations, and destinations contain attractions. Indexed geography points support future proximity queries. The runtime uses the bundled catalog for identical demo and production lookups. travel_advisories references catalog IDs and records the publishing and withdrawing administrator. Entries require a government URL. Human review of the source remains necessary.
 
+## Plan coins
+
+Apply `supabase/migrations/004_coins.sql` after the first three migrations, before deploying the updated API. The API database role needs read, insert and update access to coin_wallets and plan_receipts. Browser roles have no direct access. Local SQLite demo tables are created at API startup.
+
+The signed-in app calls GET /api/v1/coins to initialize and read the account's one-time 500-coin grant. Each successfully saved full AI generation uses 100 coins. Guests in demo mode use a separate simulated balance for testing. Signed-in users do not spend account coins on rule-based demo plans. Chat, day edits and copies are free. Deleting a trip leaves its receipt and does not refund coins.
+
+POST /api/v1/ai/generations and POST /api/v1/trips/generate now save the generated trip and debit coins in the same transaction. Use the returned trip ID directly. Do not POST a second copy. Pass a new UUID in the Idempotency-Key header for each intentional generation and reuse it when retrying the same request. A retry returns the saved trip without a new charge. Insufficient funds return HTTP 402 before generation, or an error event if another request spent the last coins during generation. A saved plan remains in My Trips even if the connection closes after commit.
+
 ## Hosting
 
 Deploy backend/Dockerfile with backend as the Render service root. Configure server variables above, TLS termination and health path /api/v1/health. Disable proxy buffering for /api/v1/ai/generations. Redact request bodies and authorization headers in platform logs. Deploy frontend as the Vercel Next.js root with only public build variables. Configure allowed origins and callbacks before sign-in testing. Use isolated preview and production projects.
