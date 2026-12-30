@@ -6,6 +6,8 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+from .points import pois
+
 catalog = json.loads(
     Path(__file__).with_name("catalog.json").read_text(encoding="utf8")
 )
@@ -222,6 +224,10 @@ class MapData(BaseModel):
     def unique(self):
         if len(set(self.pins)) != len(self.pins):
             raise ValueError("Duplicate place")
+        if any(k not in pois for k in self.pins):
+            raise ValueError("Unknown map pin")
+        if len({r.mode for r in self.roads}) > 1:
+            raise ValueError("Mixed routing profiles")
         return self
 
 

@@ -1,0 +1,84 @@
+.map-page{padding-block:18px}
+.atlas-app{position:relative;display:grid;grid-template-columns:min(355px,38%) minmax(0,1fr);height:clamp(610px,80dvh,1000px);overflow:hidden;isolation:isolate;border:1px solid var(--line);border-radius:24px;background:var(--paper);font-size:14px;color:var(--ink);box-shadow:0 12px 40px #18352b12;container-type:inline-size}
+.atlas-app.expanded{position:fixed;inset:0;z-index:5000;height:100dvh;border-radius:0}
+body:has(.atlas-app.expanded){overflow:hidden}
+.atlas-stage{position:relative;grid-column:2;grid-row:1;min-height:0;isolation:isolate}
+.atlas-canvas{position:absolute;inset:0;z-index:0;background:#dae7dd}
+.atlas-canvas.dark .leaflet-tile-pane{filter:invert(1) hue-rotate(165deg) brightness(.85)}
+.atlas-canvas.dark{background:#1d3634}
+.atlas-canvas .leaflet-control-attribution{font-size:10px;color:#213d35}
+.atlas-canvas .leaflet-control-zoom a{color:#163b34}
+.atlas-marker span,.atlas-cluster,.atlas-gps{display:grid;place-items:center;width:100%;height:100%;border:2px solid white;border-radius:50%;box-shadow:0 2px 10px #132f3266;color:white;font:bold 14px system-ui}
+.atlas-marker span{transition:scale .18s}
+.atlas-marker:hover span,.atlas-marker.picked span{scale:1.24;outline:4px solid #fab954}
+.atlas-cluster{background:#123f37;outline:5px solid #0b81643d}
+.atlas-gps{background:#1c73fa;animation:locator 2s ease-out infinite}
+@keyframes locator{to{box-shadow:0 0 0 19px #2677fa00}}
+.atlas-line{stroke-dasharray:12 5;animation:flow 9s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-170}}
+.atlas-sheet{display:flex;flex-direction:column;min-height:0;grid-column:1;grid-row:1;background:var(--paper);z-index:2;box-shadow:4px 0 20px #10382a12}
+.atlas-handle{display:none}
+.atlas-scroll{overflow:auto;overscroll-behavior:contain;padding:16px;display:flex;flex-direction:column;gap:11px;scrollbar-width:thin}
+.atlas-scroll>*{flex-shrink:0}
+.atlas-sheet h3{font:650 24px/1.2 "Playfair Display Variable","Hind Siliguri",serif;margin:2px 0 6px}
+.atlas-app :is(input,textarea,select){background:var(--paper);border:1px solid var(--line);border-radius:12px;min-width:0;width:100%;color:var(--ink);font:inherit;padding:10px}
+.atlas-sheet textarea{min-height:94px}
+.atlas-sheet :is(p,small){font:500 13px/1.55 "Manrope Variable","Hind Siliguri",sans-serif;letter-spacing:0;color:var(--soft);text-transform:none;margin:0;overflow-wrap:anywhere}
+.atlas-sheet small{font-size:11px;display:block}
+.atlas-sheet a{text-decoration:underline}
+.atlas-sheet button,.atlas-actions a,.atlas-tools button,.atlas-assist,.atlas-feedback>*{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 11px;min-height:38px;font-size:13px;font-weight:700;border-radius:12px;background:var(--bg);color:var(--ink);overflow-wrap:anywhere}
+.atlas-tabs{display:grid;grid-template-columns:repeat(5,1fr);padding:10px 8px;gap:2px;border-bottom:1px solid var(--line)}
+.atlas-tabs button{flex-direction:column;font-size:11px;padding:8px 3px;background:none}
+.atlas-app button[aria-pressed=true],.atlas-sheet button:hover:not(:disabled){background:var(--wash);color:var(--green)}
+.atlas-row,.atlas-stop,.atlas-tools,.atlas-actions{display:flex;align-items:center;gap:6px;justify-content:space-between}
+.atlas-row select:last-child{width:95px}
+.atlas-stop button{padding:8px}
+.atlas-stop button:first-of-type{flex:1;justify-content:start;text-align:left}
+.atlas-leg{border-left:4px solid;padding-left:10px;display:grid;gap:5px}
+.atlas-actions{flex-wrap:wrap;justify-content:start}
+.atlas-detail-card{display:grid;gap:10px;border-bottom:1px solid var(--line);padding-bottom:16px}
+.atlas-detail-card>img{width:100%;height:155px;object-fit:cover;border-radius:16px}
+.atlas-detail-card .panel{font-size:12px;padding:12px}
+.atlas-detail-card .panel h3{font:700 14px inherit}
+.atlas-sheet .atlas-card{justify-content:start;text-align:left;gap:12px;padding:8px;background:var(--paper);border:1px solid var(--line)}
+.atlas-card span{flex:1}
+.atlas-card img{height:59px;width:68px;object-fit:cover;border-radius:10px}
+.atlas-card svg{margin-inline:6px;color:var(--green)}
+.atlas-save{padding:10px;border-top:1px solid var(--line);margin-top:auto}
+.atlas-save button{width:100%}
+.atlas-tools,.atlas-feedback,.atlas-assist{position:absolute;left:14px;z-index:1}
+.atlas-tools{top:14px;justify-content:start}
+.atlas-tools select{width:auto}
+.atlas-tools button,.atlas-tools select,.atlas-feedback>*,.atlas-assist{background:var(--paper);box-shadow:0 3px 16px #092b2630;border:0;height:42px}
+.atlas-feedback{top:66px;max-width:88%;display:grid;gap:4px;pointer-events:none}
+.atlas-feedback>*{height:auto;pointer-events:auto}
+.atlas-assist,.atlas-sheet .atlas-primary{background:#066b51;color:white;padding-inline:16px}
+.atlas-assist{bottom:30px;border-radius:24px}
+.atlas-assist:hover{color:#fff;background:#104938}
+.atlas-scroll .skeleton{min-height:36px;height:36px}
+.atlas-sheet .atlas-handle{display:none}
+@container(max-width:760px){
+.atlas-stage,.atlas-sheet{grid-column:1/-1}
+.atlas-sheet{align-self:end;height:30%;border-radius:22px 22px 0 0;transition:height .25s}
+.atlas-sheet.raised{height:66%}
+.atlas-sheet .atlas-handle{display:flex;background:transparent;min-height:22px;padding:0;touch-action:none}
+.atlas-handle span{width:48px;height:5px;border-radius:9px;background:var(--line)}
+.atlas-tabs{padding:0 8px 5px}
+.atlas-tabs button{padding-block:4px}
+.atlas-scroll{padding:10px 14px}
+.atlas-tools{left:7px;top:8px;gap:4px}
+.atlas-tools button,.atlas-tools select{padding:8px;font-size:12px}
+.atlas-tools select{max-width:85px}
+.atlas-feedback{top:54px;left:8px}
+.atlas-feedback>*{font-size:11px;padding:5px 8px;min-height:26px}
+.atlas-assist,.atlas-canvas .leaflet-bottom{bottom:30%}
+.atlas-assist{margin-bottom:22px}
+.atlas-stage:has(+.raised) .leaflet-bottom{bottom:66%}
+.atlas-stage:has(+.raised) .atlas-assist{bottom:66%;margin-bottom:20px}
+.atlas-stage:has(+.raised) .leaflet-control-zoom{display:none}
+.atlas-canvas{bottom:30%}
+.atlas-stage:has(+.raised) .atlas-canvas{bottom:66%}
+.atlas-stage .atlas-canvas .leaflet-bottom,.atlas-stage:has(+.raised) .atlas-canvas .leaflet-bottom{bottom:0}
+}
+@media(max-width:760px){.map-page{width:100%;padding:0}.map-page .atlas-app{border-radius:0;height:calc(100dvh - 135px);min-height:550px}.map-page .atlas-app.expanded{height:100dvh}}
+@media(prefers-reduced-motion:reduce){.atlas-app *{animation:none!important;transition:none!important}}

@@ -67,7 +67,9 @@ export default function Canvas({
   fit,
   day,
   failed,
+  nearby,radius,
 }: {
+  nearby?:Point;radius:number;
   points: Point[];
   stops: string[];
   roads: (Road | undefined)[];
@@ -138,8 +140,15 @@ export default function Canvas({
         ),
         { padding: [54, 54], maxZoom: 13 },
       );
-    else m.setView([23.72, 90.36], 7);
+    else m.fitBounds([[20.55,88],[26.7,92.75]],{padding:[18,18],maxZoom:7});
   }, [key, fit]);
+  useEffect(()=>{
+    if(!nearby||focus)return
+    const m=map.current!
+    const circle=L.circle([nearby.lat,nearby.lon],{radius:radius*1000,interactive:false,weight:1,fillOpacity:.06,color:"#166d53"}).addTo(m)
+    m.fitBounds(circle.getBounds(),{padding:[12,12],maxZoom:15})
+    return ()=>{circle.remove()}
+  },[nearby,radius,focus])
   useEffect(() => {
     if (focus)
       map.current!.setView(
@@ -182,7 +191,7 @@ export default function Canvas({
         k =
           m.getZoom() >= 16 || p.id === focus?.id
             ? p.id
-            : Math.floor(xy.x / 48) + ":" + Math.floor(xy.y / 48);
+            : Math.floor(xy.x / 90) + ":" + Math.floor(xy.y / 90);
       if (!buckets.has(k)) buckets.set(k, []);
       buckets.get(k)!.push(p);
     }

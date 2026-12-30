@@ -308,8 +308,16 @@ export function Dashboard({
               Export trip
             </button>
             <button
-              onClick={() => {
-                localStorage.setItem("offline-" + id, JSON.stringify(trip));
+              onClick={async () => {
+                const destinations=[p.origin,...p.destinations].map(get)
+                let pins:unknown[]=trip.pins||[]
+                try {
+                  if(!pins.length&&trip.atlas?.pins.length)pins=await api<unknown[]>("/maps/pins",trip.atlas.pins)
+                  localStorage.setItem("offline-" + id, JSON.stringify({...trip,destinations,pins}));
+                } catch {
+                  msg("Could not save the copy. Check connectivity and device storage.")
+                  return
+                }
                 msg(
                   "Offline snapshot stored on this device. Visit /offline.html to read or remove it.",
                 );

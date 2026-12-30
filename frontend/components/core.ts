@@ -112,6 +112,7 @@ export type Expense = {
   split: string;
 };
 export type Trip = {
+  pins?:{id:string;name:string;lat:number;lon:number;kind:string;detail:string;parent:string}[];
   atlas?:AtlasData;
   id: string;
   revision: number;

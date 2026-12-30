@@ -7,7 +7,7 @@ import { Account, Admin } from "./Account";
 import { Services, Assistant, Weather } from "./Services";
 import Planner from "./Planner";
 import Atlas from "./AtlasLoader";
-import { all, get, maps, photos, useText } from "./core";
+import { atlasPlaces, get, maps, photos, useText } from "./core";
 export default function Pages({ path }: { path: string[] }) {
   const [page, id, tab] = path,
     t = useText();
@@ -30,7 +30,7 @@ export default function Pages({ path }: { path: string[] }) {
       case "assistant":
         return <Assistant />;
       case "destinations": {
-        const d = all.find((x) => x.id === id);
+        const d = atlasPlaces.find((x) => x.id === id);
         if (!d) return "Location not found";
         return (
           <>
@@ -123,7 +123,7 @@ export default function Pages({ path }: { path: string[] }) {
             configured travel providers. Gemini processes assistant prompts and
             planning context when enabled. Saved trips include revision history
             and expenses accessible to members. Owners can delete trips under My
-            Trips. Favorites and optional offline copies are device-local and
+            Trips. Private map bookmarks are stored under your account or guest ID. Device favorites and optional offline copies are device-local and
             remain visible to anyone using the browser. Remove snapshots in
             Offline copies.
           </div>

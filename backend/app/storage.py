@@ -22,7 +22,18 @@ from sqlalchemy import (
 from sqlalchemy.ext.asyncio import create_async_engine
 
 from .config import settings as cfg
-from .domain import Trip
+from .domain import Trip, by_id
+from .points import pois
+
+
+def snapshot(trip: Trip):
+    content = trip.model_dump(mode="json")
+    content["destinations"] = [
+        by_id[k] for k in [trip.request.origin, *trip.request.destinations]
+    ]
+    content["pins"] = [pois[k] for k in trip.atlas.pins]
+    return content
+
 
 db = create_async_engine(cfg.database_url)
 if db.dialect.name == "sqlite":
@@ -116,6 +127,8 @@ async def read(c, id, uid, roles=("owner", "editor", "viewer")):
         raise HTTPException(403, "Access denied")
     return dict(
         **Trip.model_validate(row.content).report(),
+        pins=row.content.get("pins",[]),
+        destinations=row.content.get("destinations",[]),
         id=id,
         role=role,
         revision=row.revision,
@@ -125,9 +138,7 @@ async def read(c, id, uid, roles=("owner", "editor", "viewer")):
 async def create(c, uid, trip: Trip):
     id = str(uuid.uuid4())
     await c.execute(
-        insert(trips).values(
-            id=id, owner=uid, revision=1, content=trip.model_dump(mode="json")
-        )
+        insert(trips).values(id=id, owner=uid, revision=1, content=snapshot(trip))
     )
     return await read(c, id, uid)
 
@@ -139,7 +150,7 @@ async def save(c, id, uid, rev, trip: Trip):
     r = await c.execute(
         update(trips)
         .where(trips.c.id == id, trips.c.revision == rev)
-        .values(content=trip.model_dump(mode="json"), revision=rev + 1)
+        .values(content=snapshot(trip), revision=rev + 1)
     )
     if not r.rowcount:
         raise HTTPException(409, "Reload to resolve changes")
@@ -147,7 +158,7 @@ async def save(c, id, uid, rev, trip: Trip):
         insert(versions).values(
             trip=id,
             revision=rev,
-            content=Trip.model_validate(current).model_dump(mode="json"),
+            content=snapshot(Trip.model_validate(current)),
         )
     )
     return await read(c, id, uid)

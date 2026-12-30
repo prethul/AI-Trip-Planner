@@ -161,6 +161,9 @@ export default function Atlas({
     queryFn: () => api<string[]>("/maps/profiles"),
   });
   const supported = !!profiles.data?.includes(mode);
+  const email=useUI(s=>s.email)
+  const personal=useQuery({queryKey:["map-favorites",email],queryFn:()=>api<Point[]>("/maps/favorites"),gcTime:0})
+  const bookmarked=personal.data?.some(p=>p.id===focus?.id)
   const routeKey = stops.join(",") + mode,
     stable = useDelay(routeKey, 450);
   const legs = useQueries({
@@ -204,11 +207,12 @@ export default function Atlas({
     queryKey: ["map-pins", pins],
     enabled: pins.length > 0,
     queryFn: () => api<Point[]>("/maps/pins", pins),
+    placeholderData:trip?.pins?.filter(p=>pins.includes(p.id)),
   });
   const list = near
     ? along || nearby.data || []
     : tab === "saved"
-      ? [...favorites.map(get), ...(saved.data || [])]
+      ? Array.from(new Map([...favorites.map(get), ...(personal.data||[]), ...(saved.data || [])].map(p=>[p.id,p])).values())
       : results;
   const points = tab === "discover" || tab === "saved" || near ? list : [];
   const changed =
@@ -236,6 +240,7 @@ export default function Atlas({
     const denied = () => {
       track(false);
       position(undefined);
+      locate(get(plan.origin))
       msg(
         t(
           "Location unavailable. Tap the map or search manually.",
@@ -466,6 +471,8 @@ export default function Atlas({
             day,
           }}
           days={visit}
+          nearby={near&&!along&&!gps?center:undefined}
+          radius={radius}
           failed={fail}
         />
         <div className="atlas-tools">
@@ -603,6 +610,10 @@ export default function Atlas({
                 >
                   {t("Directions ↗", "দিকনির্দেশ ↗")}
                 </a>
+                <button disabled={busy} aria-pressed={!!bookmarked} onClick={()=>run(async()=>{
+                  await api("/maps/favorites/"+focus.id,undefined,bookmarked?"DELETE":"POST")
+                  await personal.refetch()
+                })}>{bookmarked?t("Remove private bookmark","ব্যক্তিগত বুকমার্ক সরান"):t("Bookmark privately","ব্যক্তিগত বুকমার্ক")}</button>
                 {active && (
                   <>
                     <button
@@ -882,7 +893,11 @@ export default function Atlas({
               <select
                 aria-label="Routing mode"
                 value={mode}
-                onChange={(e) => setMode(e.target.value)}
+                onChange={(e) => {
+                  const mode=e.target.value
+                  setMode(mode)
+                  change({transport:mode==="car"?"Private car":modes[mode][0]})
+                }}
               >
                 {Object.keys(modes).map((k) => (
                   <option key={k} value={k}>

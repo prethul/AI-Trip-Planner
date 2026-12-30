@@ -1,26 +1,66 @@
 """Local Bangladesh POI index and bounded, profile-specific OSRM queries."""
 
 import asyncio
-import csv
 import json
 import math
 import time
-from collections import OrderedDict, defaultdict
+from collections import OrderedDict
 from datetime import date
 from itertools import permutations
-from pathlib import Path
 from typing import Literal
 
 import httpx
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
+from sqlalchemy import Column, String, Table, delete, select
+from sqlalchemy.dialects.postgresql import insert as pg_insert
+from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 
 from . import providers, storage, workflow
 from .config import settings as cfg
 from .domain import RequestPlan, Road, Trip, by_id, distance, places, restricted
 from .notices import active
+from .points import grid, pois
 
 router = APIRouter(prefix="/maps")
+favorites = Table(
+    "map_favorites",
+    storage.meta,
+    Column("uid", String, primary_key=True),
+    Column("place", String, primary_key=True),
+)
+
+
+@router.get("/favorites")
+async def bookmarks(uid=Depends(storage.user)):
+    async with storage.db.connect() as c:
+        keys = await c.scalars(select(favorites.c.place).where(favorites.c.uid == uid))
+        return [
+            by_id[k] if k in by_id else pois[k] for k in keys if k in by_id or k in pois
+        ]
+
+
+@router.post("/favorites/{key}")
+async def bookmark(key: str, uid=Depends(storage.user)):
+    if key not in by_id and key not in pois:
+        raise HTTPException(404, "Unknown place")
+    async with storage.db.begin() as c:
+        insert = sqlite_insert if c.dialect.name == "sqlite" else pg_insert
+        await c.execute(
+            insert(favorites).values(uid=uid, place=key).on_conflict_do_nothing()
+        )
+    return True
+
+
+@router.delete("/favorites/{key}")
+async def unbookmark(key: str, uid=Depends(storage.user)):
+    async with storage.db.begin() as c:
+        await c.execute(
+            delete(favorites).where(favorites.c.uid == uid, favorites.c.place == key)
+        )
+    return True
+
+
 Mode = Literal["car", "walk", "motorcycle"]
 Category = Literal[
     "attraction",
@@ -37,16 +77,6 @@ Category = Literal[
     "fuel",
     "emergency",
 ]
-grid = defaultdict(list)
-pois = {}
-with Path(__file__).with_name("pois.csv").open(encoding="utf8", newline="") as f:
-    for key, name, y, x, kind, detail, parent in csv.reader(f):
-        lat, lon = float(y), float(x)
-        point = dict(
-            id=key, name=name, lat=lat, lon=lon, kind=kind, detail=detail, parent=parent
-        )
-        pois[key] = point
-        grid[int(lat * 10), int(lon * 10)].append(point)
 
 
 class Nearby(BaseModel):

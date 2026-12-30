@@ -26,10 +26,17 @@
     }
   </style>
   <h1>Offline copies</h1>
+  <div role="status"></div>
   Saved snapshots only. Live updates and navigation unavailable.
   <a href="/">Home</a>
   <main></main>
   <script>
+    function statusLabel(){
+      document.querySelector('[role=status]').textContent=navigator.onLine?"Online · Saved snapshots":"Offline · Weather, live search and routing unavailable"
+    }
+    statusLabel()
+    window.addEventListener("offline",statusLabel)
+    window.addEventListener("online",statusLabel)
     for (const key of Object.keys(localStorage).filter((k) =>
       k.startsWith("offline-"),
     )) {
@@ -43,6 +50,37 @@
         return el;
       }
       add("h2", trip.request.destinations.join(" → "));
+      for(const p of [...(trip.destinations||[]),...(trip.pins||[])])
+        add("p",[p.name,p.kind,p.lat+", "+p.lon,...(p.spots||[])].filter(Boolean).join(" · "))
+      if(trip.atlas?.notes)add("p",trip.atlas.notes)
+      if(trip.atlas?.roads.length){
+        add("h3","Saved routes · OSRM / © OpenStreetMap contributors")
+        const paths=[]
+        for(const r of trip.atlas.roads){
+          add("p",r.origin+" → "+r.destination+" · "+r.mode+" · "+r.km+" km · "+r.minutes+" min · "+r.retrieved)
+          let i=0,x=0,y=0
+          function delta(){
+            let v=0,b=0,s=0
+            do{b=r.line.charCodeAt(i++)-63;v|=(b&31)<<s;s+=5}while(b>=32&&i<r.line.length)
+            return v&1?~(v>>>1):v>>>1
+          }
+          const path=[]
+          while(i<r.line.length){y+=delta();x+=delta();path.push([x*.915,-y])}
+          paths.push(path)
+        }
+        const canvas=add("canvas","Saved route diagram")
+        canvas.width=680;canvas.height=340;canvas.style.width="100%"
+        const ctx=canvas.getContext("2d")
+        let left=Infinity,right=-Infinity,top=Infinity,bottom=-Infinity
+        for(const [x,y] of paths.flat()){left=Math.min(left,x);right=Math.max(right,x);top=Math.min(top,y);bottom=Math.max(bottom,y)}
+        const scale=Math.min(640/Math.max(1,right-left),300/Math.max(1,bottom-top))
+        paths.forEach((path,i)=>{
+          ctx.strokeStyle=["#126348","#bc591e","#3250ae"][i%3];ctx.lineWidth=4;ctx.beginPath()
+          for(const [x,y] of path)ctx.lineTo(20+(x-left)*scale,20+(y-top)*scale)
+          ctx.stroke()
+        })
+        add("p","Route diagram only. No offline base tiles or navigation.")
+      }
       add("p", "Estimate ৳" + trip.budgets[trip.tier].total);
       for (const day of trip.itinerary) {
         add("b", day.date);
