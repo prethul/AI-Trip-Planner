@@ -158,7 +158,7 @@ def verify(s: State):
         if bn
         else ["ID and tickets", "Water bottle", "Phone charger"]
     )
-    if p.start.month in range(5, 11):
+    if any(day["date"].month in range(5, 11) for day in days):
         packing.append(t("Rain jacket", "রেইনকোট"))
     if p.days > 1:
         packing.append(t("Change of clothes", "বাড়তি কাপড়"))

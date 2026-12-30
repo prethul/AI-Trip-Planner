@@ -26,6 +26,23 @@ def test_planning(c):
     assert '"stage": "Validation"' in c.post("ai/generations", json=p).text
 
 
+def test_equivalent_group_and_individual_budgets(c):
+    plan = {**p, "origin": "BD3033", "destinations": [], "adults": 2, "children": 1}
+    group = c.post("trips/generate", json={**plan, "budget": 15000}).json()
+    each = c.post(
+        "trips/generate", json={**plan, "budget": 5000, "individual": True}
+    ).json()
+    assert each["request"]["destinations"] == group["request"]["destinations"]
+    assert each["budgets"] == group["budgets"]
+
+
+@pytest.mark.parametrize("end, expected", [("2027-04-30", False), ("2027-05-01", True)])
+def test_rain_jacket_for_any_rainy_season_day(c, end, expected):
+    plan = {**p, "start": "2027-04-29", "end": end}
+    packing = c.post("trips/generate", json=plan).json()["packing"]
+    assert any(item["title"] == "Rain jacket" for item in packing) == expected
+
+
 def test_access(c):
     trip = c.post("trips/generate", json=p).json()
     saved = c.post("trips", json=trip).json()

@@ -57,6 +57,10 @@ class RequestPlan(BaseModel):
     def people(self):
         return self.adults + self.children
 
+    @property
+    def total_budget(self):
+        return self.budget * self.people if self.individual else self.budget
+
     @model_validator(mode="after")
     def validate_route(self):
         if not 1 <= self.days <= 30 or len(self.destinations) > self.days:
@@ -70,10 +74,11 @@ class RequestPlan(BaseModel):
 
 def recommend(p):
     origin = by_id[p.origin]
+    favor_nearby = p.style == "Student" or p.total_budget < 4000 * p.people
 
     def score(d):
         km = distance(origin, d)
-        return km * (2 if p.style == "Student" or p.budget / p.people < 4000 else 1) - (
+        return km * (2 if favor_nearby else 1) - (
             80 if d["kind"] in p.style else 0
         )
 
@@ -88,7 +93,7 @@ def budgets(p, stops):
     chain = [by_id[p.origin], *stops, by_id[p.origin]]
     separation = sum(distance(a, b) for a, b in zip(chain, chain[1:]))
     n, d = p.people, p.days
-    total = p.budget * (n if p.individual else 1)
+    total = p.total_budget
     result = []
     for label, room, meal, rate, local, fun in [
         ("Economy", 1200, 450, 3, 200, 150),
