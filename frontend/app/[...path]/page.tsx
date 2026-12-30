@@ -7,7 +7,7 @@ export default async function Page({
 }) {
   const { path } = await params;
   if (
-    !"planner explore destinations trips favorites dashboard hotels restaurants transport assistant admin join login register forgot-password auth profile settings privacy terms about"
+    !"map planner explore destinations trips favorites dashboard hotels restaurants transport assistant admin join login register forgot-password auth profile settings privacy terms about"
       .split(" ")
       .includes(path[0])
   )

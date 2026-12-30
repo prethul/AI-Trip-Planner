@@ -130,6 +130,7 @@ export function Home(){
               </Link>
             ))}
         </div>
+        <Link className="more" href="/map">{t("Open interactive map","মানচিত্র খুলুন")} <ArrowUpRight size={18}/></Link>
         <div className="atlas"><GeoMap ids={places.map(p=>p.id)} active={selected} onSelect={select}/>
         <div className="atlas-detail" key={selected}>{photos[selected]&&<img loading="lazy" src={photos[selected]} alt={active.name}/>}<small>{active.kind} · {get(active.parent!).name}</small><h3>{t(active.name,active.bn)}</h3><p>{active.spots?.join(" · ")}</p>
         <Link className="more" href={"/destinations/"+selected}>{t("Destination guide","বিস্তারিত")} <ArrowUpRight size={18}/></Link></div></div>
@@ -164,6 +165,7 @@ export function Explore({ division = "", favorites = false }) {
             ? get(division).name
             : t("Explore Bangladesh", "ঘুরে দেখুন বাংলাদেশ")}
       </h2>
+      <Link className="more" href="/map">{t("Explore on map","মানচিত্রে দেখুন")} <MapPin size={18}/></Link>
       <label className="search">
         <Search />
         <input

@@ -11,7 +11,7 @@ from fastapi.responses import JSONResponse, StreamingResponse
 from pydantic import BaseModel, Field
 from sqlalchemy import delete, func, select
 
-from . import coins, experience, providers
+from . import atlas, coins, experience, providers
 from . import storage as store
 from .config import settings as cfg
 from .domain import (
@@ -438,4 +438,6 @@ async def replan(id: str, day: int, revision: int, uid=Depends(quota)):
 
 
 api.include_router(notice_router)
+api.include_router(atlas.router, dependencies=[Depends(store.user)])
+api.post("/maps/advice", dependencies=[Depends(quota)])(atlas.advice)
 app.include_router(api)

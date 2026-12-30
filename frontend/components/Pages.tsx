@@ -6,12 +6,14 @@ import { Dashboard, Trips } from "./Trips";
 import { Account, Admin } from "./Account";
 import { Services, Assistant, Weather } from "./Services";
 import Planner from "./Planner";
+import Atlas from "./AtlasLoader";
 import { all, get, maps, photos, useText } from "./core";
 export default function Pages({ path }: { path: string[] }) {
   const [page, id, tab] = path,
     t = useText();
   if (page === "explore" || page === "favorites")
     return <Explore division={id} favorites={page === "favorites"} />;
+  if(page==="map") return <div className="wrap map-page"><Atlas/></div>
   function content() {
     switch (page) {
       case "planner":
@@ -116,6 +118,7 @@ export default function Pages({ path }: { path: string[] }) {
           <div className="panel stack">
             <h2>Privacy</h2>GPS is optional. Nearest-area matching happens on
             your device. The map tile provider can infer the area in view.
+            Nearby search sends a rounded search center to this server. GPS tracking stops when you leave the map. Routing providers receive selected stops. Map notes, saved pins and routes are visible to trip members.
             Travel preferences and selected areas go to the server and
             configured travel providers. Gemini processes assistant prompts and
             planning context when enabled. Saved trips include revision history

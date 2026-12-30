@@ -1,11 +1,16 @@
 import data from "../catalog.json";
+import landmarks from "../landmarks.json";
 import { createClient } from "@supabase/supabase-js";
 import { create } from "zustand";
 export type Place = (typeof data)[number];
 export const places = data.filter((x) => x.type === "destination"),
   areas = data.filter((x) => x.type !== "destination"),
   all = [...places, ...areas.filter((x) => x.type !== "division")];
-export const get = (id: string) => data.find((x) => x.id === id) ?? places[0];
+export const atlasPlaces: Place[] = [...all, ...landmarks]
+const indexed = new Map([...data,...atlasPlaces].map(x=>[x.id,x]))
+export const get = (id: string):Place => indexed.get(id) ?? places[0];
+export type Road={origin:string;destination:string;mode:string;km:number;minutes:number;line:string;retrieved:string}
+export type AtlasData={pins:string[];notes:string;roads:Road[]}
 export const dhaka = areas.find(
   (x) => x.name === "Dhaka" && x.type === "district",
 )!.id;
@@ -107,6 +112,7 @@ export type Expense = {
   split: string;
 };
 export type Trip = {
+  atlas?:AtlasData;
   id: string;
   revision: number;
   role: string;

@@ -48,7 +48,7 @@ async def weather(d):
             latitude=d["lat"],
             longitude=d["lon"],
             timezone="Asia/Dhaka",
-            current="temperature_2m,relative_humidity_2m,wind_speed_10m",
+            current="temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code",
             daily="temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset",
         ),
     )

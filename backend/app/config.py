@@ -17,6 +17,9 @@ class Settings(BaseSettings):
     hotel_provider_api_key: str = ""
     weather_api_base_url: str = "https://api.open-meteo.com/v1/forecast"
     timeout: int = 45
+    osrm_car_url: str | None = None
+    osrm_walk_url: str = ""
+    osrm_motorcycle_url: str = ""
 
     @property
     def demo(self):

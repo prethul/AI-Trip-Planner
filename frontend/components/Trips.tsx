@@ -8,6 +8,7 @@ import { api, Trip, title, get, money, useText, useUI, supabase } from "./core";
 import {photos} from "./core"
 import {PanelLeftClose,PanelLeftOpen,LayoutDashboard,Route,Map,Hotel,Bus,Utensils,Wallet,Receipt,CloudSun,ListChecks,Users,Sparkles,HeartPulse,ArrowUpRight} from 'lucide-react'
 import {TripMap} from './TripMap'
+import Atlas from "./AtlasLoader"
 import { Assistant, Services, Weather } from "./Services";
 import { Checklist, Itinerary } from "./Itinerary";
 import Expenses, { download } from "./Expenses";
@@ -357,7 +358,8 @@ export function Dashboard({
           )}
         </div>
         <div>
-          {(overview || tab === "map") && (
+          {tab==="map" && <Atlas key={trip.revision} trip={trip} save={save}/>}
+          {overview && (
             <TripMap plan={p}/>
           )}
           {(overview || tab === "budget") && <Budget trip={trip} save={save} />}

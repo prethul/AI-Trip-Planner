@@ -195,6 +195,13 @@ export default function Planner({
     t("Preferences", "পছন্দ"),
   ];
   const [dates, showDates] = useState(false);
+  useEffect(()=>{
+    if(!quick && destination==="map"){
+      const draft=sessionStorage.getItem("map-plan")
+      if(draft){set(JSON.parse(draft));showDates(true);go(4)}
+      else set(defaults())
+    }
+  },[quick,destination])
   const values = [
       loc(p.origin),
       p.destinations.map(loc).join(", ") || loc(""),

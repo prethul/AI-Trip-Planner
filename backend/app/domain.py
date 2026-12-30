@@ -11,6 +11,8 @@ catalog = json.loads(
 )
 places = [x for x in catalog if x["type"] == "destination"]
 by_id = {x["id"]: x for x in catalog}
+landmarks = json.loads(Path(__file__).with_name("landmarks.json").read_text("utf8"))
+by_id.update({x["id"]: x for x in landmarks})
 restricted = {
     "saint-martins-island",
     "sundarbans",
@@ -78,9 +80,7 @@ def recommend(p):
 
     def score(d):
         km = distance(origin, d)
-        return km * (2 if favor_nearby else 1) - (
-            80 if d["kind"] in p.style else 0
-        )
+        return km * (2 if favor_nearby else 1) - (80 if d["kind"] in p.style else 0)
 
     return min(
         (d for d in places if d["id"] not in restricted and distance(origin, d) > 5),
@@ -201,7 +201,32 @@ def settlements(expenses):
     return payments
 
 
+class Road(BaseModel):
+    origin: str
+    destination: str
+    mode: Literal["car", "walk", "motorcycle"]
+    km: float = Field(ge=0, le=10000)
+    minutes: int = Field(ge=0, le=100000)
+    line: str = Field(pattern=r"^[?-~]{2,30000}$")
+    retrieved: date
+
+
+class MapData(BaseModel):
+    pins: list[Annotated[str, Field(pattern=r"^(area|node)-[0-9]{1,14}$")]] = Field(
+        default_factory=list, max_length=80
+    )
+    notes: str = Field(default="", max_length=3000)
+    roads: list[Road] = Field(default_factory=list, max_length=6)
+
+    @model_validator(mode="after")
+    def unique(self):
+        if len(set(self.pins)) != len(self.pins):
+            raise ValueError("Duplicate place")
+        return self
+
+
 class Trip(BaseModel):
+    atlas: MapData = Field(default_factory=MapData)
     request: RequestPlan
     itinerary: list[Day] = Field(max_length=30)
     packing: list[Item] = Field(max_length=150)
@@ -212,6 +237,11 @@ class Trip(BaseModel):
 
     @model_validator(mode="after")
     def check_dates(self):
+        stops = [self.request.origin, *self.request.destinations, self.request.origin]
+        if self.atlas.roads and [
+            (r.origin, r.destination) for r in self.atlas.roads
+        ] != list(zip(stops, stops[1:])):
+            raise ValueError("Saved route does not match stops")
         if not self.request.destinations or [d.date for d in self.itinerary] != [
             self.request.start + timedelta(days=i) for i in range(self.request.days)
         ]:
