@@ -84,6 +84,22 @@ def pins(ids: list[str]):
     return [pois[k] for k in dict.fromkeys(ids) if k in pois]
 
 
+class Corridor(BaseModel):
+    samples: list[tuple[float, float]] = Field(min_length=1, max_length=150)
+
+
+@router.post("/along")
+def along(q: Corridor):
+    found = {}
+    for lat, lon in q.samples:
+        if not (20 <= lat <= 27 and 88 <= lon <= 93):
+            continue
+        for p in nearby(Nearby(lat=lat, lon=lon, category="restaurant", radius=1)):
+            if p["id"] not in found or p["km"] < found[p["id"]]["km"]:
+                found[p["id"]] = p
+    return sorted(found.values(), key=lambda p: p["km"])[:60]
+
+
 cache = OrderedDict()
 gate = asyncio.Lock()
 last_call = 0.0
